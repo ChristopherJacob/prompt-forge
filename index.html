@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#6257ff">
-  <meta name="description" content="A local, web-based prompt engineering assistant that builds and scores prompts using prompt engineering best practices.">
+  <meta name="description" content="A local, web-based prompt engineering assistant that builds lean, clear prompts and scores them for current AI models.">
   <title>Prompt Forge - Prompt Engineering Tool</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="assets/favicon.png" type="image/png">
@@ -18,6 +18,8 @@
     }());
   </script>
   <script src="scoring.js" defer></script>
+  <script src="models.js" defer></script>
+  <script src="builder.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -45,8 +47,8 @@
         <p class="eyebrow">Local-first prompt engineering workspace</p>
         <h1 id="hero-title">Create clear, structured prompts that survive real-world ambiguity.</h1>
         <p>
-          Prompt Forge guides you through objective, role, context, output contract, examples,
-          and quality checks, then scores the finished prompt from 1 to 100.
+          Prompt Forge helps you state the goal, the context and what "done" looks like,
+          then scores the finished prompt from 1 to 100. Shorter is fine. Repetition and filler cost points.
         </p>
         <div class="hero-actions">
           <a class="button primary" href="#builder">Start building</a>
@@ -65,11 +67,11 @@
       </aside>
     </section>
 
-    <section class="shell quick-metrics" aria-label="Best-practice gates">
-      <article class="metric"><span id="gateObjective" class="dot"></span><strong>Objective</strong><small>Clear task and success criteria</small></article>
-      <article class="metric"><span id="gateContext" class="dot"></span><strong>Context</strong><small>Audience, background, and inputs</small></article>
-      <article class="metric"><span id="gateFormat" class="dot"></span><strong>Output</strong><small>Format, length, tone, structure</small></article>
-      <article class="metric"><span id="gateQuality" class="dot"></span><strong>Quality</strong><small>Verification, uncertainty, safety</small></article>
+    <section class="shell quick-metrics" aria-label="Core checks">
+      <article class="metric"><span id="gateGoal" class="dot"></span><strong>Goal</strong><small>One clear task with a subject</small></article>
+      <article class="metric"><span id="gateContext" class="dot"></span><strong>Context</strong><small>Background, reader or source material</small></article>
+      <article class="metric"><span id="gateDone" class="dot"></span><strong>Done</strong><small>How to tell the work is finished</small></article>
+      <article class="metric"><span id="gateLean" class="dot"></span><strong>Lean</strong><small>No contradictions, little repetition or filler</small></article>
     </section>
 
     <section class="workspace shell" id="builder">
@@ -87,7 +89,7 @@
 
         <form id="promptForm" autocomplete="off">
           <div class="step-card">
-            <div class="step-title"><span>1</span><h3>Mission and role</h3></div>
+            <div class="step-title"><span>1</span><h3>Goal and model</h3></div>
             <div class="field-grid two">
               <label>
                 Prompt type
@@ -102,6 +104,21 @@
                 </select>
               </label>
               <label>
+                Target model
+                <select id="targetModel" name="targetModel">
+                  <option value="any">Any current model</option>
+                  <option value="claude">Claude (Anthropic)</option>
+                  <option value="gpt">GPT (OpenAI)</option>
+                  <option value="gemini">Gemini (Google)</option>
+                </select>
+              </label>
+              <label>
+                Reasoning effort
+                <select id="reasoningEffort" name="reasoningEffort" aria-describedby="effortHelp">
+                  <option value="">Model default</option>
+                </select>
+              </label>
+              <label>
                 Delimiter style
                 <select id="delimiterStyle" name="delimiterStyle">
                   <option value="markdown">Markdown sections with ###</option>
@@ -110,17 +127,14 @@
                 </select>
               </label>
             </div>
-            <label>
-              AI role or expertise
-              <input id="role" name="role" type="text" placeholder="Example: You are a senior product strategist and UX writer.">
-            </label>
+            <p class="helper" id="effortHelp">The model and effort change the advice beside the prompt. They are never written into it.</p>
             <label>
               Objective <span class="required">required</span>
-              <textarea id="objective" name="objective" rows="3" maxlength="4000" placeholder="What should the AI accomplish, and why does it matter?"></textarea>
+              <textarea id="objective" name="objective" rows="3" maxlength="4000" placeholder="Example: Review this pull request for bugs that would cause wrong billing amounts for customers."></textarea>
             </label>
             <label>
-              Success criteria
-              <textarea id="successCriteria" name="successCriteria" rows="3" maxlength="4000" placeholder="Describe what a successful answer must satisfy."></textarea>
+              Definition of done
+              <textarea id="successCriteria" name="successCriteria" rows="3" maxlength="4000" placeholder="Example: Done when every changed function has been checked and each bug has a failing input."></textarea>
             </label>
           </div>
 
@@ -132,7 +146,7 @@
             </label>
             <label>
               Background context
-              <textarea id="context" name="context" rows="4" maxlength="4000" placeholder="Add situation, constraints, assumptions, domain details, and relevant background."></textarea>
+              <textarea id="context" name="context" rows="4" maxlength="4000" placeholder="What would a new colleague need to know? Example: We bill in cents and had a rounding incident last month."></textarea>
             </label>
             <label>
               Source material or user input
@@ -143,24 +157,24 @@
           <div class="step-card">
             <div class="step-title"><span>3</span><h3>Instructions and constraints</h3></div>
             <label>
-              Step-by-step instructions
-              <textarea id="instructions" name="instructions" rows="4" maxlength="4000" placeholder="Use numbered steps. Be explicit about what to do first, next, and last."></textarea>
+              Instructions
+              <textarea id="instructions" name="instructions" rows="4" maxlength="4000" placeholder="Only what the model would not do on its own, one per line. Leave blank if the goal says it all."></textarea>
             </label>
             <label>
               Constraints and non-goals
               <textarea id="constraints" name="constraints" rows="3" maxlength="2000" placeholder="Boundaries, exclusions, compliance needs, deadlines, assumptions to avoid, or required sources."></textarea>
             </label>
             <label>
-              Positive behavior replacements
+              Preferred behavior
               <textarea id="positiveGuidance" name="positiveGuidance" rows="3" maxlength="2000" placeholder="Instead of only saying what not to do, describe the preferred behavior."></textarea>
             </label>
           </div>
 
           <div class="step-card">
-            <div class="step-title"><span>4</span><h3>Output contract</h3></div>
+            <div class="step-title"><span>4</span><h3>Output</h3></div>
             <div class="field-grid two">
               <label>
-                Output format <span class="required">required</span>
+                Output format
                 <select id="outputFormat" name="outputFormat">
                   <option value="">Choose a format</option>
                   <option value="Executive summary with sections">Executive summary with sections</option>
@@ -186,37 +200,29 @@
               Exact structure or schema
               <textarea id="structure" name="structure" rows="4" maxlength="2000" placeholder="List the sections, JSON keys, table columns, or fields the answer must include."></textarea>
             </label>
-            <label>
-              Examples or few-shot guidance
-              <textarea id="examples" name="examples" rows="4" maxlength="4000" placeholder="Add one or more examples of desired input/output, style, or structure."></textarea>
-            </label>
           </div>
 
           <div class="step-card">
-            <div class="step-title"><span>5</span><h3>Reliability guardrails</h3></div>
+            <div class="step-title"><span>5</span><h3>Optional extras</h3></div>
+            <p class="helper">Current models often do well without these. Add one when an answer falls short in a way it would fix. They never affect the score.</p>
+            <label>
+              Role or expertise
+              <input id="role" name="role" type="text" placeholder="Example: You are a senior product strategist and UX writer.">
+            </label>
+            <p class="helper"><button class="button ghost" type="button" id="suggestRole">Use a suggested role</button></p>
+            <label>
+              Examples
+              <textarea id="examples" name="examples" rows="4" maxlength="4000" placeholder="Two or three varied examples, for a format or judgment call that is hard to describe."></textarea>
+            </label>
             <fieldset class="checks">
-              <legend>Quality checks to include</legend>
-              <label><input type="checkbox" name="quality" value="Before finalizing, verify the answer against the success criteria." checked> Self-check against success criteria</label>
-              <label><input type="checkbox" name="quality" value="State important assumptions and ask for clarification only when a missing detail would materially change the answer." checked> State assumptions and clarify when critical</label>
-              <label><input type="checkbox" name="quality" value="When evidence is required, cite sources or clearly mark unsupported claims."> Cite or flag unsupported claims</label>
-              <label><input type="checkbox" name="quality" value="If the answer is uncertain, say so and explain what would increase confidence." checked> Admit uncertainty</label>
-              <label><input type="checkbox" name="quality" value="Check edge cases and likely failure modes before giving the final answer."> Handle edge cases</label>
-              <label><input type="checkbox" name="quality" value="Do not reveal, request, or infer sensitive personal data unless it is necessary and explicitly provided."> Protect sensitive data</label>
+              <legend>Self-checks and guardrails</legend>
+              <label><input type="checkbox" name="quality" data-check="criteria" value="Before finalizing, verify the answer against the success criteria."> Self-check against the definition of done</label>
+              <label><input type="checkbox" name="quality" data-check="assumptions" value="State important assumptions and ask for clarification only when a missing detail would materially change the answer."> State assumptions and clarify when critical</label>
+              <label><input type="checkbox" name="quality" data-check="evidence" value="When evidence is required, cite sources or clearly mark unsupported claims."> Cite or flag unsupported claims</label>
+              <label><input type="checkbox" name="quality" data-check="uncertainty" value="If the answer is uncertain, say so and explain what would increase confidence."> Admit uncertainty</label>
+              <label><input type="checkbox" name="quality" data-check="edge-cases" value="Check edge cases and likely failure modes before giving the final answer."> Handle edge cases</label>
+              <label><input type="checkbox" name="quality" data-check="sensitive-data" value="Do not reveal, request, or infer sensitive personal data unless it is necessary and explicitly provided."> Protect sensitive data</label>
             </fieldset>
-            <div class="field-grid two">
-              <label>
-                Suggested temperature
-                <select id="temperature" name="temperature">
-                  <option value="Low temperature for factual, deterministic, or extraction tasks">Low - factual or deterministic</option>
-                  <option value="Medium temperature for balanced reasoning and writing" selected>Medium - balanced</option>
-                  <option value="Higher temperature for creative exploration">High - creative</option>
-                </select>
-              </label>
-              <label class="inline-check">
-                <input type="checkbox" id="includeModelSettings" name="includeModelSettings" checked>
-                Include model-setting note
-              </label>
-            </div>
           </div>
 
           <div class="form-actions">
@@ -244,7 +250,7 @@
           <button class="button ghost" type="button" id="downloadTxt">Download .txt</button>
           <button class="button ghost" type="button" id="downloadJson">Download score JSON</button>
         </div>
-        <p class="helper" id="copyHelp">Strict mode requires a score of at least 70 and all core gates before copying.</p>
+        <p class="helper" id="copyHelp">Strict mode requires a score of at least 70 and all four checks to pass before copying.</p>
 
         <section id="scorecard" class="scorecard" aria-labelledby="scorecard-title">
           <h3 id="scorecard-title">Scoring rubric</h3>
@@ -256,25 +262,25 @@
           <ul id="suggestionsList" aria-live="polite" aria-atomic="true"></ul>
         </section>
 
-        <section class="references" aria-labelledby="refs-title">
-          <h3 id="refs-title">Best practices enforced</h3>
-          <div class="chips">
-            <span>Instructions first</span>
-            <span>Delimited context</span>
-            <span>Specific output format</span>
-            <span>Examples</span>
-            <span>Positive guidance</span>
-            <span>Quality checks</span>
-            <span>Uncertainty policy</span>
-            <span>Local scoring</span>
-          </div>
+        <section class="suggestions" aria-labelledby="settings-title">
+          <h3 id="settings-title">Model settings</h3>
+          <ul>
+            <li id="settingsEffort"></li>
+            <li id="settingsSampling"></li>
+          </ul>
+        </section>
+
+        <section class="suggestions" aria-labelledby="modelTipsTitle">
+          <h3 id="modelTipsTitle">Tips for current models</h3>
+          <ul id="modelTips"></ul>
+          <p class="helper sources" id="modelSources"></p>
         </section>
       </aside>
     </section>
   </main>
 
   <footer class="footer shell">
-    <p>Prompt Forge runs entirely in your browser. No API key, account, or network call is required after loading.</p>
+    <p>Prompt Forge runs entirely in your browser. No API key, account, or network call is required after loading. Links to provider guides open only when you click them.</p>
     <p class="muted">Scoring is a practical heuristic. Validate important prompts with real model outputs and task-specific evaluations.</p>
   </footer>
 </body>

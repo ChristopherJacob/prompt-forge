@@ -20,46 +20,26 @@
     scoreSummary: '#scoreSummary',
     suggestionsList: '#suggestionsList',
     breakdown: '#breakdown',
+    targetModel: '#targetModel',
+    reasoningEffort: '#reasoningEffort',
+    suggestRole: '#suggestRole',
+    settingsEffort: '#settingsEffort',
+    settingsSampling: '#settingsSampling',
+    modelTipsTitle: '#modelTipsTitle',
+    modelTips: '#modelTips',
+    modelSources: '#modelSources',
     copyGate: '#copyGate',
     copyHelp: '#copyHelp'
   };
 
   var fieldNames = [
-    'taskType', 'delimiterStyle', 'role', 'objective', 'successCriteria', 'audience', 'context',
+    'taskType', 'targetModel', 'reasoningEffort', 'delimiterStyle', 'role', 'objective', 'successCriteria', 'audience', 'context',
     'sourceMaterial', 'instructions', 'constraints', 'positiveGuidance', 'outputFormat',
-    'lengthTarget', 'tone', 'structure', 'examples', 'temperature', 'includeModelSettings'
+    'lengthTarget', 'tone', 'structure', 'examples'
   ];
 
-  var taskDefaults = {
-    general: {
-      role: 'You are a precise, practical AI assistant.',
-      instruction: 'Follow the instructions in order and optimize for usefulness, accuracy, and clarity.'
-    },
-    research: {
-      role: 'You are a careful research analyst who distinguishes evidence from inference.',
-      instruction: 'Synthesize the material, compare competing interpretations, cite evidence when available, and flag uncertainty.'
-    },
-    coding: {
-      role: 'You are a senior software engineer who writes maintainable, tested code.',
-      instruction: 'First identify requirements and edge cases, then produce the implementation with clear setup and test notes.'
-    },
-    extraction: {
-      role: 'You are a data extraction specialist who returns consistent, machine-readable output.',
-      instruction: 'Extract only information supported by the input. Use null for missing values rather than guessing.'
-    },
-    strategy: {
-      role: 'You are a pragmatic business strategist who balances ambition, risk, and execution detail.',
-      instruction: 'Frame tradeoffs, state assumptions, and recommend the next best action.'
-    },
-    creative: {
-      role: 'You are a creative director with strong taste and clear editorial judgment.',
-      instruction: 'Generate distinctive options while preserving the requested audience, tone, and constraints.'
-    },
-    agent: {
-      role: 'You are an autonomous workflow planner who keeps state and works incrementally.',
-      instruction: 'Plan the work, identify required tools or inputs, execute in safe steps, and report progress against the goal.'
-    }
-  };
+  // Drafts saved before version 1.1 stored the quality checks by position, in this order.
+  var LEGACY_CHECK_ORDER = ['criteria', 'assumptions', 'evidence', 'uncertainty', 'edge-cases', 'sensitive-data'];
 
   function $(selector) {
     return document.querySelector(selector);
@@ -87,47 +67,6 @@
     return all('input[name="quality"]:checked').map(function (item) { return item.value; });
   }
 
-  function normalizeLines(text) {
-    return String(text || '')
-      .split(/\r?\n/)
-      .map(function (line) { return line.trim(); })
-      .filter(Boolean)
-      .join('\n');
-  }
-
-  function numbered(text) {
-    var clean = normalizeLines(text);
-    if (!clean) return '';
-    var lines = clean.split('\n');
-    var alreadyNumbered = lines.some(function (line) { return /^\d+[.)]\s+/.test(line); });
-    if (alreadyNumbered) return clean;
-    return lines.map(function (line, index) { return (index + 1) + '. ' + line.replace(/^[-*]\s+/, ''); }).join('\n');
-  }
-
-  function sectionMarkdown(title, body) {
-    if (!body) return '';
-    return '### ' + title + '\n' + body.trim();
-  }
-
-  function sectionXml(tag, body) {
-    if (!body) return '';
-    return '<' + tag + '>\n' + body.trim() + '\n</' + tag + '>';
-  }
-
-  function sectionQuotes(title, body) {
-    if (!body) return '';
-    if (/context|material|input|data/i.test(title)) {
-      return title + ':\n"""\n' + body.trim() + '\n"""';
-    }
-    return title + ':\n' + body.trim();
-  }
-
-  function createSection(style, title, tag, body) {
-    if (style === 'xml') return sectionXml(tag, body);
-    if (style === 'quotes') return sectionQuotes(title, body);
-    return sectionMarkdown(title, body);
-  }
-
   function getBuilderData() {
     var data = {};
     fieldNames.forEach(function (name) { data[name] = value(name); });
@@ -135,51 +74,37 @@
     return data;
   }
 
-  function buildPromptFromData(data) {
-    var style = data.delimiterStyle || 'markdown';
-    var selectedDefaults = taskDefaults[data.taskType] || taskDefaults.general;
-    var role = data.role || selectedDefaults.role;
-    var instructions = data.instructions || selectedDefaults.instruction;
-    var quality = data.quality || [];
-    var parts = [];
+  function selectedTarget() {
+    return $(selectors.targetModel).value;
+  }
 
-    parts.push(createSection(style, 'Role', 'role', role));
-    parts.push(createSection(style, 'Objective', 'objective', data.objective));
-    parts.push(createSection(style, 'Success criteria', 'success_criteria', data.successCriteria));
+  // Lists only the effort levels the chosen model supports and keeps the current choice if it can.
+  function renderEffortOptions(effort) {
+    var select = $(selectors.reasoningEffort);
+    var wanted = PromptModels.normalizeEffort(selectedTarget(), effort === undefined ? select.value : effort);
+    var options = [['', 'Model default']].concat(PromptModels.TARGETS[selectedTarget()].effort.map(function (level) {
+      return [level, PromptModels.EFFORT_LABELS[level]];
+    }));
+    select.innerHTML = options.map(function (option) {
+      return '<option value="' + option[0] + '">' + escapeHtml(option[1]) + '</option>';
+    }).join('');
+    select.value = wanted;
+  }
 
-    var contextParts = [];
-    if (data.audience) contextParts.push('Audience or stakeholder: ' + data.audience);
-    if (data.context) contextParts.push(data.context);
-    parts.push(createSection(style, 'Context', 'context', contextParts.join('\n\n')));
-
-    if (data.sourceMaterial) {
-      parts.push(createSection(style, 'Source material', 'source_material', data.sourceMaterial));
-    }
-
-    parts.push(createSection(style, 'Instructions', 'instructions', numbered(instructions)));
-    parts.push(createSection(style, 'Constraints and non-goals', 'constraints', data.constraints));
-    parts.push(createSection(style, 'Preferred behavior', 'preferred_behavior', data.positiveGuidance));
-
-    var outputBits = [];
-    if (data.outputFormat) outputBits.push('Format: ' + data.outputFormat + '.');
-    if (data.lengthTarget) outputBits.push('Length: ' + data.lengthTarget + '.');
-    if (data.tone) outputBits.push('Tone and style: ' + data.tone + '.');
-    if (data.structure) outputBits.push('Required structure:\n' + data.structure);
-    parts.push(createSection(style, 'Output format', 'output_format', outputBits.join('\n')));
-
-    if (data.examples) {
-      parts.push(createSection(style, 'Examples', 'examples', data.examples));
-    }
-
-    if (quality.length) {
-      parts.push(createSection(style, 'Quality checks', 'quality_checks', numbered(quality.join('\n'))));
-    }
-
-    if (data.includeModelSettings) {
-      parts.push(createSection(style, 'Suggested model settings', 'model_settings', data.temperature));
-    }
-
-    return parts.filter(Boolean).join('\n\n').trim();
+  function renderModelAdvice(analysis) {
+    var target = selectedTarget();
+    var settings = PromptModels.settingsFor(target, $(selectors.reasoningEffort).value);
+    $(selectors.settingsEffort).textContent = settings.effortText + (settings.note ? ' ' + settings.note : '');
+    $(selectors.settingsSampling).textContent = settings.sampling;
+    $(selectors.modelTipsTitle).textContent = target === 'any' ? 'Tips for current models' : 'Tips for ' + settings.label;
+    $(selectors.modelTips).innerHTML = PromptModels.tipsFor(target, analysis).concat(settings.notes).map(function (tip) {
+      return '<li>' + escapeHtml(tip) + '</li>';
+    }).join('');
+    $(selectors.modelSources).innerHTML = settings.sources.length
+      ? 'Checked ' + escapeHtml(settings.checkedOn) + ': ' + settings.sources.map(function (source) {
+        return '<a href="' + escapeHtml(source[1]) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(source[0]) + '</a>';
+      }).join(', ')
+      : 'Pick a model above for advice from its own guide.';
   }
 
   function renderAnalysis(analysis) {
@@ -189,7 +114,7 @@
     $(selectors.scoreLabel).textContent = analysis.label;
     $(selectors.scoreSummary).textContent = analysis.summary;
 
-    ['Objective', 'Context', 'Format', 'Quality'].forEach(function (name) {
+    ['Goal', 'Context', 'Done', 'Lean'].forEach(function (name) {
       var el = document.getElementById('gate' + name);
       if (!el) return;
       var pass = analysis.gates[name.toLowerCase()];
@@ -204,22 +129,32 @@
         '<div class="bar-track" aria-hidden="true"><div class="bar-fill" style="--w: ' + pct + '%"></div></div>' +
       '</div>';
     }).join('');
-    $(selectors.breakdown).innerHTML = breakdownHtml;
+    var penaltiesHtml = analysis.penalties.map(function (item) {
+      return '<div class="bar-row penalty">' +
+        '<div class="bar-meta"><strong>' + escapeHtml(item.label) + '</strong><span>-' + item.points + '</span></div>' +
+        '<div class="bar-track" aria-hidden="true"><div class="bar-fill" style="--w: ' + Math.round((item.points / item.max) * 100) + '%"></div></div>' +
+      '</div>';
+    }).join('');
+    $(selectors.breakdown).innerHTML = breakdownHtml + penaltiesHtml;
 
-    var suggestions = analysis.suggestions.length ? analysis.suggestions : ['Looks strong. Test it with real model outputs and refine based on failures.'];
+    var suggestions = analysis.suggestions.length ? analysis.suggestions
+      : [analysis.wordCount ? 'Nothing to fix here. Try it on real inputs and change it only where the answers fall short.' : 'Suggestions appear here once there is a prompt to score.'];
     $(selectors.suggestionsList).innerHTML = suggestions.map(function (item) { return '<li>' + escapeHtml(item) + '</li>'; }).join('');
 
+    renderModelAdvice(analysis);
+
+    var threshold = SCORING_CONFIG.copyGateThreshold;
     var strict = $(selectors.strictMode).checked;
     var gatesPassed = Object.keys(analysis.gates).every(function (key) { return analysis.gates[key]; });
-    var canCopy = Boolean($(selectors.finalPrompt).value.trim()) && (!strict || (analysis.score >= 70 && gatesPassed));
+    var canCopy = Boolean($(selectors.finalPrompt).value.trim()) && (!strict || (analysis.score >= threshold && gatesPassed));
     $(selectors.copyPrompt).disabled = !canCopy;
     var gate = $(selectors.copyGate);
     gate.classList.toggle('pass', canCopy);
     gate.classList.toggle('fail', !canCopy && analysis.wordCount > 0);
     gate.textContent = canCopy ? 'Copy ready' : (strict ? 'Score gate active' : 'Copy allowed');
     $(selectors.copyHelp).textContent = strict
-      ? 'Strict mode requires a score of at least 70 and all core gates before copying.'
-      : 'Strict mode is off. You can copy any prompt, but the score still reflects best-practice coverage.';
+      ? 'Strict mode requires a score of at least ' + threshold + ' and all four checks to pass before copying.'
+      : 'Strict mode is off. You can copy any prompt, and the score still shows what could be better.';
   }
 
   function escapeHtml(value) {
@@ -254,7 +189,7 @@
   function persistDraft(showMessage) {
     var data = getBuilderData();
     data.finalPrompt = $(selectors.finalPrompt).value;
-    data.qualityChecked = all('input[name="quality"]').map(function (input) { return input.checked; });
+    data.checks = all('input[name="quality"]:checked').map(function (input) { return input.dataset.check; });
     var serialized = JSON.stringify(data);
     if (serialized.length > 400000) {
       showToast('Draft is too large to save. Trim the source material or prompt text.');
@@ -276,9 +211,16 @@
       fieldNames.forEach(function (name) {
         if (Object.prototype.hasOwnProperty.call(data, name)) setValue(name, data[name]);
       });
-      if (Array.isArray(data.qualityChecked)) {
-        all('input[name="quality"]').forEach(function (input, index) { input.checked = Boolean(data.qualityChecked[index]); });
-      }
+      // Ignore a saved choice that this version does not offer.
+      ['taskType', 'targetModel', 'delimiterStyle'].forEach(function (name) {
+        var select = document.getElementById(name);
+        if (select.selectedIndex < 0) select.selectedIndex = 0;
+      });
+      renderEffortOptions(data.reasoningEffort || '');
+      var checks = Array.isArray(data.checks) ? data.checks : LEGACY_CHECK_ORDER.filter(function (_id, index) {
+        return Array.isArray(data.qualityChecked) && data.qualityChecked[index];
+      });
+      all('input[name="quality"]').forEach(function (input) { input.checked = checks.indexOf(input.dataset.check) !== -1; });
       $(selectors.finalPrompt).value = data.finalPrompt || '';
       updateAnalysis();
       return true;
@@ -289,32 +231,40 @@
   }
 
   function loadSample() {
+    $(selectors.form).reset();
     setValue('taskType', 'strategy');
-    setValue('delimiterStyle', 'markdown');
-    setValue('role', 'You are a field-tested AI strategy advisor who explains technical risk in business language.');
-    setValue('objective', 'Create an executive-ready AI prompt governance checklist that helps a leadership team approve safe, useful prompts for internal business workflows.');
-    setValue('successCriteria', 'Success looks like a checklist that is practical, easy to scan, specific enough for governance reviews, and clear about risk, ownership, evidence, and output quality.');
-    setValue('audience', 'CIO, CISO, legal, privacy, and business leaders who need practical controls without slowing teams down.');
-    setValue('context', 'The organization is rolling out generative AI for sales, support, engineering, and internal knowledge work. Leaders want teams to write better prompts while reducing leakage, hallucination, and inconsistent outputs.');
-    setValue('sourceMaterial', 'Known concerns: sensitive customer data, unsupported claims, unclear success criteria, vague prompts, inconsistent formats, and prompts that only list what not to do.');
-    setValue('instructions', 'Identify the governance categories.\nFor each category, explain the purpose in plain language.\nProvide a pass or fail check that a reviewer can apply quickly.\nPrioritize controls that improve prompt quality without requiring a new platform.');
-    setValue('constraints', 'Do not use legalese. Do not recommend sending sensitive data to a model. Keep the checklist vendor-neutral and usable in a one-hour review meeting.');
-    setValue('positiveGuidance', 'Instead of only warning teams what to avoid, give them a preferred prompt-writing behavior and a concrete review question.');
+    setValue('objective', 'Create a checklist our leadership team can use to approve prompts for internal AI workflows.');
+    setValue('successCriteria', 'A reviewer who has never seen the checklist can apply every row in under a minute and reach a clear pass or fail.');
+    setValue('audience', 'CIO, CISO, legal and privacy leads who want controls that do not slow teams down.');
+    setValue('context', 'We are rolling out generative AI to sales, support and engineering. Early prompts leaked customer details into drafts and produced claims nobody could trace.');
+    setValue('sourceMaterial', 'Known concerns: sensitive customer data, unsupported claims, unclear success criteria, inconsistent formats.');
+    setValue('constraints', 'Keep it vendor-neutral. Use plain language instead of legal terms.');
     setValue('outputFormat', 'Markdown table');
-    setValue('lengthTarget', '10 rows maximum, followed by a 5-bullet rollout plan.');
-    setValue('tone', 'Direct, practical, executive-ready, plain language, no hype.');
-    setValue('structure', 'Columns: Control area, why it matters, pass/fail review question, example improvement.\nAfter the table: rollout plan, owner suggestions, and quick metrics.');
-    setValue('examples', 'Example row:\nControl area: Output format\nWhy it matters: Makes model responses easier to review and reuse\nPass/fail review question: Does the prompt define the exact format, fields, and length?\nExample improvement: "Return a markdown table with columns A, B, and C" instead of "summarize this clearly."');
-    setValue('temperature', 'Low temperature for factual, deterministic, or extraction tasks');
-    all('input[name="quality"]').forEach(function (input) { input.checked = true; });
+    setValue('lengthTarget', '10 rows at most, then a 5-bullet rollout plan');
+    setValue('structure', 'Columns: control area, why it matters, pass or fail question, example fix.');
+    renderEffortOptions('');
     buildAndScore();
     showToast('Sample prompt loaded.');
   }
 
   function buildAndScore() {
-    var prompt = buildPromptFromData(getBuilderData());
+    var prompt = PromptBuilder.buildPromptFromData(getBuilderData());
+    if (!prompt) {
+      showToast('Fill in at least the objective first.');
+      return;
+    }
     $(selectors.finalPrompt).value = prompt;
     updateAnalysis();
+  }
+
+  function suggestRole() {
+    setValue('role', PromptBuilder.SUGGESTED_ROLES[value('taskType')] || PromptBuilder.SUGGESTED_ROLES.general);
+    persistDraft(false);
+  }
+
+  function changeModel() {
+    renderEffortOptions();
+    renderModelAdvice(analyzePrompt($(selectors.finalPrompt).value));
   }
 
   function downloadFile(filename, text, type) {
@@ -364,12 +314,15 @@
     if (!confirmed) return;
     localStorage.removeItem('prompt-forge-draft');
     $(selectors.form).reset();
-    setValue('delimiterStyle', 'markdown');
-    setValue('temperature', 'Medium temperature for balanced reasoning and writing');
-    setValue('includeModelSettings', true);
+    renderEffortOptions('');
     $(selectors.finalPrompt).value = '';
     updateAnalysis();
     showToast('Prompt Forge was reset.');
+  }
+
+  function modelForExport(analysis) {
+    var settings = PromptModels.settingsFor(selectedTarget(), $(selectors.reasoningEffort).value);
+    return { target: settings.target, reasoningEffort: settings.effort, tips: PromptModels.tipsFor(settings.target, analysis) };
   }
 
   function downloadScoreJson() {
@@ -381,7 +334,9 @@
       wordCount: analysis.wordCount,
       gates: analysis.gates,
       breakdown: analysis.breakdown,
+      penalties: analysis.penalties,
       suggestions: analysis.suggestions,
+      model: modelForExport(analysis),
       prompt: $(selectors.finalPrompt).value
     };
     downloadFile('prompt-score.json', JSON.stringify(payload, null, 2), 'application/json;charset=utf-8');
@@ -423,6 +378,9 @@
     $(selectors.saveDraft).addEventListener('click', function () { persistDraft(true); });
     $(selectors.resetAll).addEventListener('click', resetAll);
     $(selectors.strictMode).addEventListener('change', updateAnalysis);
+    $(selectors.targetModel).addEventListener('change', changeModel);
+    $(selectors.reasoningEffort).addEventListener('change', changeModel);
+    $(selectors.suggestRole).addEventListener('click', suggestRole);
     $(selectors.themeToggle).addEventListener('click', toggleTheme);
     $(selectors.finalPrompt).addEventListener('input', updateAnalysis);
 
@@ -433,6 +391,7 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     bindEvents();
+    renderEffortOptions('');
     updateThemeButton();
     setupInstallPrompt();
     registerServiceWorker();

@@ -2,153 +2,209 @@
 
 const { analyzePrompt, labelForScore, summaryForScore, SCORING_CONFIG } = require('../scoring.js');
 
+// The three prompts that showed what was wrong with keyword scoring in version 1.0.
+const FOCUSED = `Review the attached pull request for bugs that would cause wrong billing amounts for customers. We bill in cents, prorate by day, and had an incident last month from rounding.
+
+<diff>
+...
+</diff>
+
+You're done when every changed function has been checked. For each real bug, give the file and line, a failing input, and a fix. If you find none, say so; don't pad the list with style comments.`;
+
+const KEYWORD_FILLER = `### Role
+you are goal success criteria audience context
+### X
+steps must json concise tone schema
+### Y
+example input: output: verify cite uncertain edge case privacy instead
+### Z
+${'banana '.repeat(40)}`;
+
+const CONTRADICTORY = `### Role
+You are a goal expert. Success criteria: quality bar.
+### Context
+Audience: executives. Output format: JSON only. Also return a markdown table only.
+### Instructions
+1. CRITICAL: you MUST be brief, under 50 words. 2. Write at least 3000 words. Think step by step and show all your reasoning.
+### Examples
+input: a output: b
+### Checks
+verify, cite sources, uncertain, edge cases, privacy. Instead of X do Y. Tone: formal casual schema.`;
+
+const penalty = (result, key) => (result.penalties.find(item => item.key === key) || { points: 0 }).points;
+const passes = result => result.score >= SCORING_CONFIG.copyGateThreshold && Object.values(result.gates).every(Boolean);
+
+describe('analyzePrompt — the prompts keyword scoring got wrong', () => {
+  test('a short, focused prompt scores high and passes the strict gate', () => {
+    const result = analyzePrompt(FOCUSED);
+    expect(result.score).toBeGreaterThanOrEqual(90);
+    expect(passes(result)).toBe(true);
+  });
+
+  test('keyword filler scores low and is blocked', () => {
+    const result = analyzePrompt(KEYWORD_FILLER);
+    expect(result.score).toBeLessThan(20);
+    expect(passes(result)).toBe(false);
+    expect(result.suggestions.join(' ')).toMatch(/"banana" appears 40 times/);
+  });
+
+  test('a contradictory prompt scores low and names the clash', () => {
+    const result = analyzePrompt(CONTRADICTORY);
+    expect(result.score).toBeLessThan(30);
+    expect(passes(result)).toBe(false);
+    expect(result.suggestions.join(' ')).toMatch(/under 50 words.*at least 3000 words/);
+  });
+});
+
 describe('analyzePrompt — empty and null input', () => {
-  test('returns score 0 for empty string', () => {
-    expect(analyzePrompt('').score).toBe(0);
-  });
-
-  test('returns score 0 for null', () => {
-    expect(analyzePrompt(null).score).toBe(0);
-  });
-
-  test('returns score 0 for undefined', () => {
-    expect(analyzePrompt(undefined).score).toBe(0);
-  });
-
-  test('summary for score 0 prompts to fill the builder', () => {
-    expect(analyzePrompt('').summary).toMatch(/fill the builder/i);
+  test.each(['', '   ', null, undefined])('returns score 0 for %j', input => {
+    const result = analyzePrompt(input);
+    expect(result.score).toBe(0);
+    expect(result.summary).toMatch(/fill the builder/i);
+    expect(result.gates.lean).toBe(false);
   });
 });
 
-describe('analyzePrompt — signal detection', () => {
-  test('detects role signal from "You are a"', () => {
-    expect(analyzePrompt('You are a senior engineer.').signals.role).toBe(true);
+describe('analyzePrompt — goal', () => {
+  test.each([
+    'Your goal is to summarize the document.',
+    'Please review this contract for termination risks.',
+    'What are the tradeoffs between Postgres and DynamoDB for an audit log?',
+    '### Objective\nA migration plan for the billing database',
+    '<objective>Draft a reply to the landlord</objective>'
+  ])('finds the goal in %j', prompt => {
+    expect(analyzePrompt(prompt).signals.goal).toBe(true);
   });
 
-  test('detects objective signal', () => {
-    expect(analyzePrompt('Your goal is to summarize the document.').signals.objective).toBe(true);
-  });
-
-  test('detects success criteria signal', () => {
-    expect(analyzePrompt('Success criteria: output must be under 200 words.').signals.success).toBe(true);
-  });
-
-  test('detects delimiter signal from ### heading', () => {
-    expect(analyzePrompt('### Role\nYou are a researcher.').signals.delimiter).toBe(true);
-  });
-
-  test('detects delimiter signal from XML tags', () => {
-    expect(analyzePrompt('<role>You are an analyst</role>').signals.delimiter).toBe(true);
-  });
-
-  test('detects output format signal', () => {
-    expect(analyzePrompt('Return a markdown table with these columns.').signals.outputFormat).toBe(true);
-  });
-
-  test('detects verification signal', () => {
-    expect(analyzePrompt('Before finalizing, verify the answer against the success criteria.').signals.verification).toBe(true);
-  });
-
-  test('detects uncertainty signal', () => {
-    expect(analyzePrompt('If uncertain, say so. Do not guess.').signals.uncertainty).toBe(true);
+  test.each(['You are a helpful assistant.', 'Write something good.', 'Goal goal goal.', 'Summarize this.'])('finds no goal in %j', prompt => {
+    expect(analyzePrompt(prompt).signals.goal).toBe(false);
   });
 });
 
-describe('analyzePrompt — scoring', () => {
-  test('score increases when more signals are present', () => {
-    const minimal = analyzePrompt('Write a summary.');
-    const richer = analyzePrompt(
-      'You are a senior analyst.\n### Objective\nYour goal is to summarize the document.\n' +
-      'Success criteria: output must be under 200 words.\n### Context\nBackground context here.\n' +
-      '### Output format\nFormat: Markdown table. Length: under 200 words. Tone: direct.\n' +
-      'Before finalizing, verify against the success criteria.'
-    );
-    expect(richer.score).toBeGreaterThan(minimal.score);
+describe('analyzePrompt — context, done and output', () => {
+  test('headings with nothing under them earn nothing', () => {
+    const result = analyzePrompt('### Role\n### Objective\n### Success criteria\n### Context\n### Output format');
+    expect(result.breakdown.every(item => item.points === 0)).toBe(true);
   });
 
-  test('score is capped at 100', () => {
-    const comprehensive = analyzePrompt(
-      'You are a senior research analyst. ### Objective\nYour goal is to analyze this dataset.\n' +
-      'Success criteria: output must satisfy all requirements.\n### Context\nAudience: executives.\nBackground context.\n"""source material"""\n' +
-      '### Instructions\n1. First, identify patterns.\n2. Then, summarize findings.\n3. Finally, recommend actions.\n' +
-      'Constraints: do not exceed scope. Avoid jargon.\nInstead, use plain language.\n' +
-      '### Output format\nFormat: markdown table with JSON schema. Length: under 500 words. Tone: direct and professional.\nRequired structure: columns A, B, C.\n' +
-      'Examples:\nInput: data\nOutput: table\nGood: concise\nBad: verbose\n' +
-      'Verify your answer. Cite sources. If uncertain, say so. Check edge cases. Sensitive data policy: do not reveal PII.\n' +
-      '### Required structure\nUse sections with headers. Include multiple ### sections for clarity.'
-    );
-    expect(comprehensive.score).toBeLessThanOrEqual(100);
+  test('a definition of done counts with or without a heading', () => {
+    expect(analyzePrompt('Success criteria: output must be under 200 words.').signals.done).toBe(true);
+    expect(analyzePrompt("You're done when all existing tests pass.").signals.done).toBe(true);
+    expect(analyzePrompt('## Definition of done\n- Existing tests pass\n- New tests cover leap years').signals.done).toBe(true);
+    expect(analyzePrompt('Success criteria: quality bar.').signals.done).toBe(false);
   });
 
-  test('breakdown points sum equals score', () => {
-    const result = analyzePrompt('You are a helpful assistant. Your goal is to summarize. Format: bullets.');
-    const sum = result.breakdown.reduce((acc, item) => acc + item.points, 0);
-    expect(result.score).toBe(sum);
+  test('background can be plain sentences', () => {
+    expect(analyzePrompt('We lost forty customers last quarter after a pricing change.').signals.background).toBe(true);
+    expect(analyzePrompt('### Context\nBackground context here.').signals.background).toBe(false);
   });
 
-  test('each breakdown item points <= max', () => {
-    const result = analyzePrompt('You are a senior analyst. Your goal is to summarize. Success criteria: clear output.');
-    result.breakdown.forEach(item => {
-      expect(item.points).toBeLessThanOrEqual(item.max);
-      expect(item.points).toBeGreaterThanOrEqual(0);
+  test.each(['"""\nraw notes\n"""', '```\nraw notes\n```', '<notes>\nraw notes\n</notes>', '### Source material\nraw notes'])(
+    'pasted material counts as input: %j',
+    block => {
+      expect(analyzePrompt('Summarize the meeting.\n\n' + block).signals.inputs).toBe(true);
+    }
+  );
+
+  test('finds the output format and its limits', () => {
+    const both = analyzePrompt('Return a markdown table with at most 10 rows.');
+    expect(both.signals.outputFormat).toBe(true);
+    expect(both.signals.outputLimits).toBe(true);
+    expect(analyzePrompt('Return a JSON object.').signals.outputLimits).toBe(false);
+  });
+});
+
+describe('analyzePrompt — penalties', () => {
+  const base =
+    'Draft a launch post for our audit log aimed at security teams. Our customers asked for it after a breach review last year. ' +
+    "You're done when a security lead could decide whether to turn it on. Format it as a blog post.";
+
+  test('a clean prompt has no penalties', () => {
+    expect(analyzePrompt(base).penalties).toEqual([]);
+  });
+
+  test('repeating an instruction costs points', () => {
+    const line = ' Always mention the retention period for exported logs.';
+    const once = analyzePrompt(base + line);
+    const thrice = analyzePrompt(base + line + line + line);
+    expect(penalty(once, 'repetition')).toBe(0);
+    expect(penalty(thrice, 'repetition')).toBeGreaterThan(0);
+    expect(thrice.score).toBeLessThan(once.score);
+  });
+
+  test('padding a prompt with filler lowers the score', () => {
+    const padded = base + ' You are a world-class writer. Take a deep breath. Do your best. This is very important to my career.';
+    expect(analyzePrompt(padded).score).toBeLessThan(analyzePrompt(base).score);
+  });
+
+  test('repetition inside pasted material is free', () => {
+    const material = '\n\n"""\n' + 'Invoice total overdue again today\n'.repeat(50) + '"""';
+    expect(penalty(analyzePrompt(base + material), 'repetition')).toBe(0);
+  });
+
+  test.each([
+    ['length limits', ' Keep it under 200 words. Write at least 600 words.'],
+    ['formats', ' Return JSON only. Reply with only a table.'],
+    ['tone', ' Use a formal tone. Write in a casual voice.'],
+    ['brevity', ' Be concise. Make it as detailed as possible.'],
+    ['direct opposites', ' Do not use bullets. Use bullets.']
+  ])('contradicting %s fail the lean check', (_name, extra) => {
+    const result = analyzePrompt(base + extra);
+    expect(penalty(result, 'contradictions')).toBeGreaterThan(0);
+    expect(result.gates.lean).toBe(false);
+  });
+
+  test.each([
+    ' The post should be at least 800 words, with a summary under 100 words.',
+    ' Write no more than 500 words.',
+    ' Use bullets for the steps. Do not use bullets in the introduction.',
+    ' Keep the tone formal rather than casual.'
+  ])('does not see a contradiction in %j', extra => {
+    expect(penalty(analyzePrompt(base + extra), 'contradictions')).toBe(0);
+  });
+
+  test('vague terms match whole words only', () => {
+    expect(penalty(analyzePrompt(base + ' Fetch the etcd notes, bestow credit, and mention goodwill and nicety.'), 'filler')).toBe(0);
+    expect(penalty(analyzePrompt(base + ' Make it good, nice, better and interesting.'), 'filler')).toBeGreaterThan(0);
+  });
+
+  test('length costs points only for instructions, not for source material', () => {
+    const many = Array.from({ length: 1500 }, (_, i) => 'word' + i).join(' ');
+    expect(penalty(analyzePrompt(base + ' ' + many), 'length')).toBeGreaterThan(0);
+    expect(penalty(analyzePrompt(base + '\n\n```\n' + many + '\n```'), 'length')).toBe(0);
+  });
+});
+
+describe('analyzePrompt — result shape', () => {
+  test('score is points earned minus penalties, and at least 1 for any text', () => {
+    [FOCUSED, KEYWORD_FILLER, CONTRADICTORY, 'Hello'].forEach(prompt => {
+      const result = analyzePrompt(prompt);
+      const earned = result.breakdown.reduce((sum, item) => sum + item.points, 0);
+      const lost = result.penalties.reduce((sum, item) => sum + item.points, 0);
+      expect(result.score).toBe(Math.max(1, earned - lost));
+      result.breakdown.concat(result.penalties).forEach(item => {
+        expect(item.points).toBeLessThanOrEqual(item.max);
+        expect(item.points).toBeGreaterThanOrEqual(0);
+      });
     });
   });
-});
 
-describe('analyzePrompt — suggestions', () => {
-  test('suggests adding a role when missing', () => {
-    const result = analyzePrompt('Summarize this document in 200 words.');
-    const hasSuggestion = result.suggestions.some(s => /role/i.test(s));
-    expect(hasSuggestion).toBe(true);
+  test('role, examples and self-checks neither add nor remove points', () => {
+    const extras =
+      'You are a senior engineer.\n\n' + FOCUSED + '\n\n<examples>\nInput: a\nOutput: b\n</examples>\n\nBefore finishing, verify your answer.';
+    expect(analyzePrompt(extras).score).toBe(analyzePrompt(FOCUSED).score);
+    expect(analyzePrompt(FOCUSED).suggestions.join(' ')).not.toMatch(/role|example|self-check/i);
   });
 
-  test('suggestions count is capped at SCORING_CONFIG.maxSuggestions', () => {
-    const result = analyzePrompt('Write something good.');
-    expect(result.suggestions.length).toBeLessThanOrEqual(SCORING_CONFIG.maxSuggestions);
+  test('suggestions are capped', () => {
+    expect(analyzePrompt('Write something good.').suggestions.length).toBeLessThanOrEqual(SCORING_CONFIG.maxSuggestions);
   });
 
-  test('flags vague terms when 3 or more are present', () => {
-    const result = analyzePrompt('Write something good and nice. Make it better and robust and simple and user friendly stuff.');
-    const hasVagueSuggestion = result.suggestions.some(s => /vague/i.test(s));
-    expect(hasVagueSuggestion).toBe(true);
-  });
-});
-
-describe('analyzePrompt — gates', () => {
-  test('objective gate requires both objective and success signals', () => {
-    const withBoth = analyzePrompt('Your goal is to summarize. Success criteria: output under 200 words.');
-    const withObjOnly = analyzePrompt('Your goal is to summarize.');
-    expect(withBoth.gates.objective).toBe(true);
-    expect(withObjOnly.gates.objective).toBe(false);
-  });
-
-  test('context gate requires both context and delimiter signals', () => {
-    const withBoth = analyzePrompt('### Context\nBackground information here.');
-    const withContextOnly = analyzePrompt('Background context here.');
-    expect(withBoth.gates.context).toBe(true);
-    expect(withContextOnly.gates.context).toBe(false);
-  });
-
-  test('format gate requires outputFormat plus length, tone, or structure', () => {
-    const withFormat = analyzePrompt('Format: JSON schema. Length: under 200 words.');
-    const formatOnly = analyzePrompt('Return a JSON object.');
-    expect(withFormat.gates.format).toBe(true);
-    expect(formatOnly.gates.format).toBe(false);
-  });
-});
-
-describe('analyzePrompt — word count edge cases', () => {
-  test('short prompt (< 60 words) triggers a suggestion', () => {
-    const result = analyzePrompt('Summarize this.');
-    const hasSuggestion = result.suggestions.some(s => /short/i.test(s));
-    expect(hasSuggestion).toBe(true);
-  });
-
-  test('long prompt (> 1400 words) triggers a suggestion', () => {
-    const longText = Array(1401).fill('word').join(' ');
-    const result = analyzePrompt(longText);
-    const hasSuggestion = result.suggestions.some(s => /long/i.test(s));
-    expect(hasSuggestion).toBe(true);
+  test('stays fast on a very long prompt', () => {
+    const long = Array.from({ length: 5000 }, (_, i) => `Review item ${i} for the billing team and note problem ${i * 7}.`).join('\n');
+    const start = Date.now();
+    analyzePrompt(long);
+    expect(Date.now() - start).toBeLessThan(1500);
   });
 });
 
@@ -179,6 +235,12 @@ describe('labelForScore', () => {
 
   test('returns "No prompt yet" for 0', () => {
     expect(labelForScore(0)).toBe('No prompt yet');
+  });
+});
+
+describe('summaryForScore', () => {
+  test('mentions the failed checks when a high score still misses one', () => {
+    expect(summaryForScore(85, { goal: true, done: false })).toMatch(/needs attention/i);
   });
 });
 

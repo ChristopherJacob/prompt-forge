@@ -1,10 +1,12 @@
 // Run `npm run release` after bumping package.json version to keep this in sync.
-const CACHE_NAME = 'prompt-forge-v1.0.1';
+const CACHE_NAME = 'prompt-forge-v1.1.0';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
   './scoring.js',
+  './models.js',
+  './builder.js',
   './app.js',
   './manifest.json',
   './assets/favicon.png',
