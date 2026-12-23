@@ -269,7 +269,7 @@ textarea { resize: vertical; line-height: 1.5; }
   background: color-mix(in srgb, var(--bg) 72%, var(--bg-2));
 }
 .helper { margin: 0.8rem 0 1.1rem; color: var(--muted); font-size: 0.9rem; line-height: 1.45; }
-.scorecard, .suggestions, .references {
+.scorecard, .suggestions {
   border-top: 1px solid var(--line);
   padding-top: 1rem;
   margin-top: 1rem;
@@ -289,19 +289,12 @@ textarea { resize: vertical; line-height: 1.5; }
   border-radius: inherit;
   background: linear-gradient(90deg, var(--primary), var(--success));
 }
+.bar-row.penalty .bar-meta span { color: var(--danger); }
+.bar-row.penalty .bar-fill { background: var(--danger); }
+.step-card .helper { margin: 0 0 0.85rem; }
+.sources a { text-decoration: underline; }
 .suggestions ul, .suggestions li { margin: 0; }
 .suggestions ul { padding-left: 1.1rem; color: var(--muted); display: grid; gap: 0.45rem; line-height: 1.5; }
-.chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-.chips span {
-  display: inline-flex;
-  align-items: center;
-  border-radius: 999px;
-  padding: 0.45rem 0.65rem;
-  background: var(--primary-soft);
-  color: var(--primary-strong);
-  font-size: 0.82rem;
-  font-weight: 800;
-}
 .footer { padding: 10px 0 40px; color: var(--muted); line-height: 1.5; }
 .footer p { margin-bottom: 0.35rem; }
 .muted { color: var(--muted); }

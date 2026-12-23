@@ -37,7 +37,9 @@ export default [
         analyzePrompt: 'readonly',
         labelForScore: 'readonly',
         summaryForScore: 'readonly',
-        SCORING_CONFIG: 'readonly'
+        SCORING_CONFIG: 'readonly',
+        PromptModels: 'readonly',
+        PromptBuilder: 'readonly'
       }
     },
     rules: {
