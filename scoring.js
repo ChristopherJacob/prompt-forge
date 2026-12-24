@@ -341,6 +341,12 @@
       return REQUEST.test(text) ? 'task' : 'question';
     }
     if (REQUEST.test(text) || TASK_VERBS[opener]) return 'task';
+    // "A polite letter to the landlord that..." names the work without a verb.
+    if (/^(?:a|an|one|two|three)\s/i.test(text) && DELIVERABLES.test(text.split(/\s+/).slice(0, 7).join(' '))) return 'task';
+    // "Using only the notes below, write a summary" puts the verb after the first comma.
+    if (/^(?:using|based on|given|from|with|as|for|in|after|before|when|if|working)\b/i.test(text) && text.split(/,\s+/).slice(1).some(function (part) {
+      return TASK_VERBS[words(part.replace(LEAD_IN, ''))[0]];
+    })) return 'task';
     if (RULE_VERBS[opener] || STATED_RULE.test(text)) return 'rule';
     if (/^(you are|you're|act as)\b/i.test(text)) return 'role';
     return 'fact';
@@ -414,7 +420,7 @@
 
   // Everything the answer can be held to: limits, targets, exclusions and things it has to contain.
   function readRequirements(sentences, goalSentence) {
-    var found = { content: [], limit: false, target: false, each: false };
+    var found = { content: [], limit: false, target: false, each: false, excludes: false, question: false };
     var seen = Object.create(null);
 
     function addContent(text, minimum) {
@@ -431,6 +437,8 @@
       var kind = kindOf(sentence);
       var text = sentence.text;
       if (kind === 'role') return;
+      // A question this specific says for itself when it has been answered.
+      if (kind === 'question' && subjectOf(sentence).length >= 5) found.question = true;
       if (kind !== 'fact' || sentence.section !== 'none') {
         if (COUNTED.test(text) || SHORTNESS.test(text) || sentence.section === 'length') found.limit = true;
         if (TARGET.test(text)) found.target = true;
@@ -448,7 +456,6 @@
         if (isMainTask) {
           var extra = /\b(?:with|without|including|covering|containing|using|that (?:includes?|covers?|explains?|shows?|lists?|names?))\s+(.+)$/i.exec(bare);
           if (extra) addContent(extra[1]);
-          if (kind === 'question') addContent(bare, 3);
           return;
         }
         if (sentence.section === 'constraints' || sentence.section === 'preferred' || sentence.section === 'checks') addContent(bare);
@@ -472,7 +479,7 @@
     });
     var content = requirements.content.length;
     var measured = requirements.limit || requirements.target;
-    var implied = content >= 2 || (content >= 1 && (measured || requirements.excludes)) || (measured && hasContext);
+    var implied = content >= 2 || (content >= 1 && (measured || requirements.excludes)) || (measured && hasContext) || requirements.question;
     return {
       definition: stated.length > 0 || implied,
       checkable: (implied && (measured || requirements.each || content >= 3)) || stated.some(function (sentence) {
@@ -483,7 +490,7 @@
 
   function readOutput(sentences, requirements, inputs) {
     var usable = sentences.filter(isUsable);
-    var format = requirements.content.length >= 2 || usable.some(function (sentence) {
+    var format = requirements.content.length >= 2 || requirements.question || usable.some(function (sentence) {
       var kind = kindOf(sentence);
       if (sentence.section === 'output') return sentence.specific.length > 0 || FORMAT_NOUNS.test(sentence.text) || COUNTED.test(sentence.text);
       if (AS_FORMAT.test(sentence.text)) return true;
@@ -581,6 +588,20 @@
   var PART_OF_ANSWER = /\b(each|every|per|summary|title|headline|abstract|intro|introduction|section|subject line|caption|conclusion)\b/i;
   var CONDITIONAL = /\b(if|when|unless|except|until|in the|for the|inside|outside)\b/i;
 
+  // Working rules that cannot both hold.
+  var OPPOSITES = [
+    {
+      one: /\b(don't|do not|never|without) (stop to |stopping to )?(ask|asking|check|checking)( me| us| any| for)?\b|\bno (clarifying |follow-up )?questions\b/i,
+      other: /^(?:(?!\b(don't|do not|never|without)\b).)*\b(ask me|check with me|wait for my|until i('ve| have)? (approve|confirm|repl)|ask (clarifying |follow-up )?questions)/i,
+      fix: 'Decide whether it should stop to ask you.'
+    },
+    {
+      one: /\b(only|solely|just) (use |using |on |from )*(the|this|these|my) ([\w-]+ ){0,2}(article|text|document|notes|report|sources?|material|data|transcript)\b|\bno (outside|external|other) (knowledge|sources?|information|research)\b/i,
+      other: /\b(from|cite|add|find|use|include) ([\w-]+ ){0,3}(other|outside|external|additional) (sources?|studies|articles|research|websites|statistics)\b|\b(search|browse) the web\b/i,
+      fix: 'Decide whether outside sources are allowed.'
+    }
+  ];
+
   // Rough sizes, so that "one sentence" and "at least 500 words" can be compared.
   var MOST_WORDS = { word: 1, sentence: 50, paragraph: 250, page: 800 };
   var FEWEST_WORDS = { word: 1, sentence: 4, paragraph: 25, page: 150 };
@@ -639,6 +660,8 @@
     sentences.forEach(function (sentence) {
       if (/\bnot only\b/i.test(sentence.text)) return;
       var match = /\b(json|csv|yaml|xml|html|markdown table|table|prose|bullets?|bullet points?|plain text)\s+only\b/i.exec(sentence.text) ||
+        /\b(json|csv|yaml|xml|html|markdown table|table|prose|bullets?|bullet points?|plain text)\b[^.]{0,20}\band nothing else\b/i.exec(sentence.text) ||
+        /\bnothing but (?:a |an )?(json|csv|yaml|xml|html|markdown table|table|prose|bullets?|bullet points?|plain text)\b/i.exec(sentence.text) ||
         /\b(?:return|respond|reply|answer|output)\b[^.]{0,30}\bonly\b[^.]{0,20}?\b(json|csv|yaml|xml|html|markdown table|table|prose|bullets?|bullet points?|plain text)\b/i.exec(sentence.text);
       if (!match) return;
       var kind = match[1].toLowerCase().replace('markdown ', '').replace(/^bullet.*/, 'bullets');
@@ -650,7 +673,7 @@
     } else if (kinds.length === 1) {
       sentences.some(function (sentence) {
         if (CONDITIONAL.test(sentence.text) || /\bonly\b/i.test(sentence.text)) return false;
-        var other = /\b(?:include|add|write|give|provide|return|insert)\b(?: [\w-]+){0,3} (json|csv|yaml|xml|html|tables?|bullets?|bullet points?|paragraphs?|prose)\b/i.exec(sentence.text);
+        var other = /\b(?:include|add|write|give|provide|return|insert|show|start|begin|open|end|finish|close)\b(?: [\w-]+){0,5} (json|csv|yaml|xml|html|tables?|bullets?|bullet points?|paragraphs?|prose)\b/i.exec(sentence.text);
         var kind = other ? other[1].toLowerCase().replace(/^bullet.*/, 'bullets').replace(/^tables$/, 'table') : '';
         if (!kind || kind === kinds[0]) return false;
         found.push('One line wants only ' + exclusive[kinds[0]] + ' and another asks for ' + other[1] + '. Pick one format.');
@@ -663,6 +686,16 @@
     if (short && long && !PART_OF_ANSWER.test(short.text) && kindOf(short) !== 'fact' && kindOf(long) !== 'fact') {
       found.push('The prompt asks for a short answer ("' + snippet(short.text) + '") and an exhaustive one ("' + snippet(long.text) + '"). Say which matters more.');
     }
+
+    if (!short && long && kindOf(long) !== 'fact' && highest.word && highest.word.value <= 100) {
+      found.push('"' + snippet(long.text) + '" cannot fit in "' + highest.word.text + '". Say which matters more.');
+    }
+
+    OPPOSITES.forEach(function (pair) {
+      var one = first(sentences, pair.one);
+      var other = one && first(sentences.filter(function (sentence) { return sentence !== one; }), pair.other);
+      if (one && other) found.push('One line says "' + snippet(one.text) + '" and another says "' + snippet(other.text) + '". ' + pair.fix);
+    });
 
     var toneLines = sentences.filter(function (sentence) {
       return (sentence.section === 'tone' || /\b(tone|style|voice|sound|write|draft|be|keep)\b/i.test(sentence.text)) &&
