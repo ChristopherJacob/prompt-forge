@@ -30,14 +30,14 @@
     // Points a prompt can earn. The category maximums add up to 100.
     weights: {
       goal: { max: 30, task: 20, detail: 10 },
-      context: { max: 25, background: 15, inputs: 10 },
+      context: { max: 25, first: 15, second: 10 },
       done: { max: 25, definition: 17, checkable: 8 },
       output: { max: 20, format: 12, limits: 8 }
     },
     // Points taken off afterwards. Each entry has a cap, so one habit cannot sink a prompt alone.
     penalties: {
-      repetition: { max: 30, perDuplicate: 6 },
-      contradictions: { max: 40, each: 20 },
+      repetition: { max: 30, perDuplicate: 6, perLoop: 14 },
+      contradictions: { max: 50, each: 25 },
       filler: { max: 20, perPhrase: 4, perWordList: 5, perVagueTerm: 2, vagueAllowed: 2 },
       length: { max: 5 }
     },
@@ -89,23 +89,49 @@
     'line lines row rows item items minimum maximum min max least long short'
   ]);
 
-  var TASK_VERBS = toSet([
-    'add adapt advise analyse analyze answer assess audit brainstorm build calculate categorize check choose',
-    'classify clean code combine compare compile compose compute condense convert create critique debug decide',
-    'define deploy describe design detect determine develop diagnose document draft edit estimate evaluate examine',
-    'explain explore extract find fix forecast gather generate group identify implement improve inspect',
-    'interpret investigate label list make map merge migrate model modernize optimize organize outline paraphrase',
-    'parse plan predict prepare prioritize produce proofread propose rank recommend reconcile redesign refactor',
-    'remove rename reorganize replace research restructure review revise rewrite score scan search select show',
-    'simplify solve sort suggest summarise summarize synthesize tag teach test trace transcribe transform translate',
-    'troubleshoot turn update upgrade validate verify write'
+  // Words too general to tell the model anything on their own.
+  var GENERIC = toSet([
+    'answer answers response responses result results thing work way ways possible kind sort lot really just',
+    'new different overall general etc people person part something important creative professional engaging tbd',
+    'sure accurate accurately accuracy clear clearly correct useful helpful relevant informative thorough comprehensive',
+    'perfect amazing awesome polished compelling well-written high-quality detailed needed necessary'
   ]);
 
+  // A sentence that opens with one of these asks for something. Everything else informs.
+  var TASK_VERBS = toSet([
+    'act adapt add advise analyse analyze answer apply arrange ask assess assume audit book brainstorm break build',
+    'calculate categorize challenge change check choose clean code collect combine compare compile complete compose',
+    'compute condense convert correct count create critique cut debug decide define deploy describe design detect',
+    'determine develop diagnose divide document draft edit estimate evaluate examine expand explain explore extract',
+    'figure fill find fix flag forecast format gather generate give group guide help highlight identify implement',
+    'improve inspect interpret investigate invent label list look make map mark merge migrate model modernize name',
+    'optimize order organize outline paraphrase parse pick pitch plan point practice predict prepare present',
+    'prioritize produce proofread propose provide pull put quiz rank rate read recommend reconcile record redesign',
+    'reduce refactor remove rename reorganize rephrase replace reply report research respond restructure return',
+    'review revise reword rewrite role-play run scan schedule score search select separate set share shorten show',
+    'simplify sketch solve sort spot split suggest summarise summarize synthesize tag teach tell test tighten trace',
+    'transcribe transform translate trim troubleshoot turn update upgrade validate verify walk work write'
+  ]);
+  // Openers that set a rule for the answer but are not a task by themselves.
+  var RULE_VERBS = toSet([
+    'aim always avoid be begin cite close consider cover do don\'t dont ensure end exclude finish focus have ignore',
+    'include keep leave let limit match mention never no not note omit only open preserve prefer quote round say skip',
+    'start state stay stick stop treat use wait'
+  ]);
+
+  var CHANGES_EXISTING = /\b(correct|condense|convert|edit|fix|paraphrase|proofread|refactor|rephrase|reword|rewrite|shorten|simplify|tighten|translate|trim|turn|update)\b/i;
   var OUTPUT_VERBS = /\b(return|returns|give|provide|respond|reply|output|write|format|present|produce|deliver|create|list|include|answer|make|draft|state|report|use|show)\b/i;
   var FORMAT_NOUNS = /\b(json|csv|yaml|xml|html|markdown|tables?|bullets?|bullet points?|bulleted|numbered|list|checklist|e-?mail|memo|report|paragraphs?|sections?|columns?|headings?|code block|diff|patch|slides?|outline|template|one-pager|prose)\b/i;
+  // Things people ask for by name. Naming one already says what the answer looks like.
+  var DELIVERABLES = /\b(agenda|article|bio|blog post|brief|caption|chart|comparison|cover letter|description|e-?mails?|essay|explanation|faqs?|function|guide|headlines?|ideas|invite|invitation|itinerary|job (ad|post)|letter|list|memo|menu|message|newsletter|note|notes|options|outline|pitch|plan|poem|policy|post|proposal|query|questions|ranking|recipes?|reply|report|resume|review|schedule|script|slides?|speech|spreadsheet|statement|story|summary|table|talk|taglines?|template|text|timeline|titles?|toast|tweet)\b/i;
   var AS_FORMAT = /\b(in|as|into) ((a|an|one|two|three|four|five|\d+) )?([a-z-]+ )?(json|csv|yaml|xml|html|markdown|table|bullets?|bullet points?|list|checklist|e-?mail|memo|outline|slides?|paragraphs?|sentences?)\b/i;
+  var NUMBER = '(\\d[\\d,.]*|one|two|three|four|five|six|seven|eight|nine|ten|twelve|a dozen|a couple of|a single)';
   var UNIT = '(words?|sentences?|paragraphs?|pages?|characters?|tokens?|lines?|rows?|items?|bullets?|bullet points?|steps?|minutes?)';
-  var COUNTED = new RegExp('\\b(\\d[\\d,]*|one|two|three|four|five|six|seven|eight|nine|ten)[\\s-]*' + UNIT + '\\b', 'i');
+  var COUNTABLE = '(words?|sentences?|paragraphs?|pages?|characters?|tokens?|lines?|rows?|items?|bullets?|steps?|sections?|columns?|points?|ideas?|options?|examples?|questions?|tips?|reasons?|parts?|slides?|versions?|choices?|suggestions?|names?|headlines?|titles?|recipes?|meals?|dinners?|exercises?|risks?|things?)';
+  var COUNTED = new RegExp('\\b' + NUMBER + '[\\s-]+([a-z-]+\\s+){0,2}' + COUNTABLE + '\\b', 'i');
+  // A figure the result has to reach, such as "under 5 seconds", "within $400" or "95% of cases".
+  var TARGET = /\b(under|below|within|at most|at least|up to|no (more|less|fewer|later) than|less than|more than|fewer than|max(imum)?( of)?|min(imum)?( of)?|by|before|over|exactly|per)\s+[$\u20ac\u00a3]?\d|\b\d[\d.,]*\s*(%|percent\b)|[$\u20ac\u00a3]\d[\d.,]*\s+(or less|max|maximum|budget|limit)/i;
+  var SHORTNESS = /\b(concise|concisely|brief|briefly|short|one[- ]page|(don't|do not) pad|no longer than)\b/i;
 
   var SECTION_NAMES = [
     ['role', /^(ai )?(role|persona|identity)( or expertise)?$/],
@@ -154,7 +180,7 @@
     var content = tokens.filter(function (word) { return word.length > 1 && !STOPWORDS[word]; });
     var jargon = content.filter(function (word) { return JARGON[word]; }).length;
     var specific = unique(content.filter(function (word) {
-      return !JARGON[word] && !MEASURES[word] && !/^\d/.test(word) && !isVague(word);
+      return !JARGON[word] && !MEASURES[word] && !GENERIC[word] && !/^\d/.test(word) && !isVague(word);
     }));
     var stopShare = tokens.length ? (tokens.length - content.length) / tokens.length : 0;
     return {
@@ -164,7 +190,7 @@
       content: content,
       specific: specific,
       // A run of prompt vocabulary with no grammar, such as "goal criteria audience tone schema".
-      isWordList: content.length >= 4 && jargon / content.length >= 0.6 && stopShare < 0.3 && !TASK_VERBS[tokens[0]] && !OUTPUT_VERBS.test(tokens[0])
+      isWordList: content.length >= 4 && jargon / content.length >= 0.6 && stopShare < 0.3 && !(TASK_VERBS[tokens[0]] && !JARGON[tokens[0]])
     };
   }
 
@@ -300,26 +326,48 @@
   // What the prompt says
   // ---------------------------------------------------------------------------
 
-  var LEAD_IN = /^(?:(?:please|now|then|first|next|finally|also|and)[, ]+)+/i;
-  var REQUEST = /^(?:you will|you should|(?:your|the|my|our) (?:task|goal|job|objective) is(?: for you)? to|(?:i|we) (?:want|need|would like)(?: you)? to|i'd like you to|help (?:me|us)(?: to)?|can you|could you)\s+/i;
+  var LEAD_IN = /^(?:(?:please|now|then|first|second|next|finally|lastly|also|and|but|or|so|ok|okay|hi|hello|hey|always)[, ]+)+/i;
+  var REQUEST = /^(?:you (?:will|should|need to)|(?:your|the|my|our) (?:task|goal|job|objective|aim) is(?: for you)? to|(?:i|we)(?:'d| would) (?:like|love)(?: you)?(?: to)?|(?:i|we) (?:want|need)(?: you)?(?: to)?|(?:i'm|i am|we're|we are) (?:looking for|trying to)|help (?:me|us)(?: to| with)?|(?:can|could|would|will) you(?: please)?(?: help me(?: to| with)?)?)\s+/i;
+  var QUESTION_WORD = /^(?:what|what's|which|who|who's|how|how's|why|when|where|is|are|do|does|did|can|could|should|would|will)\b/i;
+  // "It should cite sources" and "They need to know the deadline" set requirements in plain statements.
+  var STATED_RULE = /^(?:it|this|that|they|these|he|she|you|there|everything|nothing|(?:the|each|every|all|any|my|our) [\w' -]{2,40}?)\s+(?:should|must|needs?|has to|have to|can't|cannot|can only|shouldn't|mustn't|wants?)\b/i;
+  var EXCLUDES = /\b(without|leave out|leaving out|leave (it|them|that) out|skip|avoid|exclude|omit|don't|do not|never|no|not|only|nothing|except)\b/i;
+
+  // Sorts a sentence into what it does: asks a question, asks for work, sets a rule, or informs.
+  function kindOf(sentence) {
+    var text = sentence.text.replace(/[\u2018\u2019]/g, "'").replace(LEAD_IN, '');
+    var opener = words(text)[0] || '';
+    if (/\?["')]*$/.test(text) && (QUESTION_WORD.test(text) || !REQUEST.test(text))) {
+      return REQUEST.test(text) ? 'task' : 'question';
+    }
+    if (REQUEST.test(text) || TASK_VERBS[opener]) return 'task';
+    if (RULE_VERBS[opener] || STATED_RULE.test(text)) return 'rule';
+    if (/^(you are|you're|act as)\b/i.test(text)) return 'role';
+    return 'fact';
+  }
+
+  function subjectOf(sentence) {
+    var text = sentence.text.replace(/[\u2018\u2019]/g, "'").replace(LEAD_IN, '').replace(REQUEST, '');
+    var opener = words(text)[0];
+    return sentence.specific.filter(function (word) { return word !== opener || !TASK_VERBS[word]; });
+  }
+
+  function isUsable(sentence) {
+    return !sentence.isWordList && sentence.section !== 'role' && sentence.section !== 'settings';
+  }
 
   function readGoal(sentences) {
     var best = null;
     sentences.forEach(function (sentence) {
-      if (sentence.isWordList || !PROSE_SECTIONS[sentence.section]) return;
-      var stripped = sentence.text.replace(LEAD_IN, '');
-      var asked = REQUEST.test(stripped);
-      var first = words(stripped.replace(REQUEST, ''))[0];
-      var isTask = asked || TASK_VERBS[first];
-      var isQuestion = /\?["')]*$/.test(sentence.text) && sentence.specific.length >= 2;
-      var inGoalSection = sentence.section === 'goal' && sentence.specific.length >= 2;
-      if (!isTask && !isQuestion && !inGoalSection) return;
-      var subject = sentence.specific.filter(function (word) { return word !== first; }).length;
-      if (subject < 1) return;
+      if (!isUsable(sentence) || !PROSE_SECTIONS[sentence.section]) return;
+      var kind = kindOf(sentence);
+      var subject = subjectOf(sentence).length;
+      var asks = kind === 'task' || (kind === 'question' && subject >= 2) || (sentence.section === 'goal' && subject >= 2);
+      if (!asks || subject < 1) return;
       if (!best || subject > best.subject) best = { sentence: sentence, subject: subject };
     });
-    var detail = Boolean(best) && (best.subject >= 5 ||
-      (best.subject >= 3 && /\b(so that|so (we|i|they|the)|because|in order to|that (would|will|could|can|helps?)|to help|for (a|an|our|my|the))\b/i.test(best.sentence.text)));
+    var detail = Boolean(best) && (best.subject >= 4 ||
+      (best.subject >= 2 && /\b(so (that|we|i|they|the|it)|because|in order to|that|who|which|to help|for (a|an|our|my|the)|on|with|without)\b/i.test(best.sentence.text)));
     return { task: Boolean(best), detail: detail, sentence: best ? best.sentence : null };
   }
 
@@ -331,61 +379,130 @@
     return unique(all).length;
   }
 
-  function readContext(sentences, parsed, goalSentence) {
-    var narrated = sentences.some(function (sentence) {
-      if (sentence === goalSentence || sentence.isWordList || !PROSE_SECTIONS[sentence.section]) return false;
-      if (/^(you are|you're|act as|if|when|for each)\b/i.test(sentence.text)) return false;
-      if (REQUEST.test(sentence.text)) return false;
-      return sentence.specific.length >= 4 &&
-        /\b(we|we're|we've|our|i|i'm|i've|my|us|the (team|company|organi[sz]ation|client|customers?|project|product|app|system|site|service))\b/i.test(sentence.text);
-    });
-    var attached = sentences.some(function (sentence) {
-      return /\b(attached|pasted|(shown|given|provided|listed) (below|above|here)|(text|notes|data|code|document|email|transcript) (below|above))\b/i.test(sentence.text);
-    });
-    var audience = specificIn(sentences, 'audience') >= 1 || sentences.some(function (sentence) {
-      return !sentence.isWordList &&
-        /\b(for|to) ((a|an|our|the|my|busy|new|non-technical|technical|senior)\s+)*([a-z-]+\s+){0,2}(audience|readers|executives|leaders|leadership|customers|engineers|developers|students|beginners|users|team|managers|board|clients|patients|parents|analysts)\b|\b(e-?mail|letter|note|message|reply|memo|post|announcement|proposal|invite) (to|for) \w+|\b(aimed at|written for|audience is|readers are) \w+/i.test(sentence.text);
+  // Background is whatever informs instead of asking: plain statements, and the "who missed the call"
+  // or "because it is closed" parts of a request.
+  function readContext(sentences, parsed) {
+    var facts = [];
+    var audience = specificIn(sentences, 'audience') >= 1;
+    var attached = false;
+    sentences.forEach(function (sentence) {
+      if (/\b(attached|pasted|(shown|given|provided|listed) (below|above|here)|(text|notes|data|code|document|email|transcript) (below|above))\b/i.test(sentence.text)) attached = true;
+      if (!isUsable(sentence) || !PROSE_SECTIONS[sentence.section]) return;
+      var kind = kindOf(sentence);
+      if (kind === 'fact') {
+        facts = facts.concat(sentence.specific);
+      } else if (kind !== 'role') {
+        var aside = /\b(?:who|which|that|because|since|after|where|while)\s+(.+)$/i.exec(sentence.text) ||
+          /[,;:]\s+((?:we|i|i've|we've|they|he|she|my|our|it's)\b.+)$/i.exec(sentence.text);
+        if (aside) facts = facts.concat(describe(aside[1]).specific);
+      }
+      if (kind !== 'fact' && namesReader(sentence.text)) audience = true;
     });
     return {
-      background: narrated || specificIn(sentences, 'context') >= 5,
+      background: unique(facts).length >= 4 || specificIn(sentences, 'context') >= 4,
       inputs: parsed.material.length > 0 || attached,
       audience: audience
     };
   }
 
+  // "for our sales team", "to my landlord", "aimed at beginners": who or what the answer is for.
+  function namesReader(text) {
+    var match = /\b(?:for|to|aimed at|written for) (?:a|an|our|my|the|new|busy|some|all|non-technical) ((?:[\w'-]+\s*){1,4})/i.exec(text) ||
+      /\b(?:for|aimed at) ((?:[\w-]+ ){0,2}(?:beginners|executives|engineers|developers|students|customers|readers|parents|patients|teams|leaders|clients|kids|children|users|managers|analysts|freelancers))\b/i.exec(text);
+    return Boolean(match) && describe(match[1]).specific.length >= 1;
+  }
+
+  // Everything the answer can be held to: limits, targets, exclusions and things it has to contain.
+  function readRequirements(sentences, goalSentence) {
+    var found = { content: [], limit: false, target: false, each: false };
+    var seen = Object.create(null);
+
+    function addContent(text, minimum) {
+      var clause = describe(text);
+      if (clause.specific.length < (minimum || 1)) return;
+      var key = clause.specific.map(stem).sort().join(' ');
+      if (seen[key]) return;
+      seen[key] = true;
+      found.content.push(text);
+    }
+
+    sentences.forEach(function (sentence) {
+      if (!isUsable(sentence) || sentence.section === 'audience' || sentence.section === 'context') return;
+      var kind = kindOf(sentence);
+      var text = sentence.text;
+      if (kind === 'role') return;
+      if (kind !== 'fact' || sentence.section !== 'none') {
+        if (COUNTED.test(text) || SHORTNESS.test(text) || sentence.section === 'length') found.limit = true;
+        if (TARGET.test(text)) found.target = true;
+        if (/\b(each|every)\b/i.test(text)) found.each = true;
+      } else if (/(^|[,;] )(no|under|max|within|only)\b/i.test(text) || (COUNTED.test(text) && /\b(max|maximum|at most|or (less|fewer)|only|per|total)\b/i.test(text))) {
+        // Notes such as "Two adults, no nuts, under 30 minutes each".
+        found.limit = true;
+      }
+
+      var clauses = text.split(/[,;:]\s+|\s+(?:and|but|then|so)\s+|\s+[\u2013\u2014-]\s+/i);
+      clauses.forEach(function (clause, index) {
+        var bare = clause.replace(/[\u2018\u2019]/g, "'").replace(LEAD_IN, '');
+        var opener = words(bare)[0] || '';
+        var isMainTask = sentence === goalSentence && index === 0;
+        if (isMainTask) {
+          var extra = /\b(?:with|without|including|covering|containing|using|that (?:includes?|covers?|explains?|shows?|lists?|names?))\s+(.+)$/i.exec(bare);
+          if (extra) addContent(extra[1]);
+          if (kind === 'question') addContent(bare, 3);
+          return;
+        }
+        if (sentence.section === 'constraints' || sentence.section === 'preferred' || sentence.section === 'checks') addContent(bare);
+        else if (TASK_VERBS[opener] || RULE_VERBS[opener] || STATED_RULE.test(bare)) addContent(bare);
+        else if (QUESTION_WORD.test(bare) && kind !== 'fact') addContent(bare);
+        else if (kind === 'rule' && index > 0) addContent(bare);
+      });
+      if (kind !== 'fact' && EXCLUDES.test(text) && sentence.specific.length) found.excludes = true;
+    });
+    return found;
+  }
+
   var DONE_PHRASE = /\b(done|finished|complete)\s+(when|once|if)\b|\bsuccess (looks like|means|is when)\b|\b(succeeds?|successful) (when|if)\b|\bacceptance criteria\b|\bmust satisfy\b|\ba (good|great|useful|successful|strong) (answer|result|response|draft|review|report|summary|output)\b/i;
 
-  function readDone(sentences) {
-    var found = sentences.filter(function (sentence) {
+  // A finish line is either stated outright or implied by requirements someone could tick off.
+  function readDone(sentences, requirements, hasContext) {
+    var stated = sentences.filter(function (sentence) {
       if (sentence.isWordList) return false;
       if (sentence.section !== 'done' && !DONE_PHRASE.test(sentence.text)) return false;
       return sentence.specific.length >= 2 || COUNTED.test(sentence.text);
     });
+    var content = requirements.content.length;
+    var measured = requirements.limit || requirements.target;
+    var implied = content >= 2 || (content >= 1 && (measured || requirements.excludes)) || (measured && hasContext);
     return {
-      definition: found.length > 0,
-      checkable: found.some(function (sentence) {
+      definition: stated.length > 0 || implied,
+      checkable: (implied && (measured || requirements.each || content >= 3)) || stated.some(function (sentence) {
         return /\d|\b(every|each|all|none|no|zero|only|at least|at most|without|pass|passes|passing|can|could|before|exactly|match|matches|nothing|states?|names|lists|includes?|covers?)\b/i.test(sentence.text);
       })
     };
   }
 
-  function readOutput(sentences) {
-    var usable = sentences.filter(function (sentence) { return !sentence.isWordList && sentence.section !== 'settings'; });
-    var format = usable.some(function (sentence) {
-      if (sentence.section === 'output') return sentence.content.length > 0;
+  function readOutput(sentences, requirements, inputs) {
+    var usable = sentences.filter(isUsable);
+    var format = requirements.content.length >= 2 || usable.some(function (sentence) {
+      var kind = kindOf(sentence);
+      if (sentence.section === 'output') return sentence.specific.length > 0 || FORMAT_NOUNS.test(sentence.text) || COUNTED.test(sentence.text);
+      if (AS_FORMAT.test(sentence.text)) return true;
+      if (kind === 'fact') return false;
       return (OUTPUT_VERBS.test(sentence.text) && FORMAT_NOUNS.test(sentence.text)) ||
-        AS_FORMAT.test(sentence.text) ||
-        /\bfor (each|every)\b.*\b(give|list|include|provide|state|show|return|write|note)\b/i.test(sentence.text) ||
-        /\b(give|list|include|provide|state|show|return|write|note)\b.*\bfor (each|every)\b/i.test(sentence.text);
+        (kind === 'task' && (DELIVERABLES.test(sentence.text) || (inputs && CHANGES_EXISTING.test(sentence.text)))) ||
+        /\bfor (each|every)\b/i.test(sentence.text);
     });
-    var limits = usable.some(function (sentence) {
-      return (sentence.section === 'length' && sentence.words > 0) ||
-        COUNTED.test(sentence.text) ||
-        /\b(concise|concisely|brief|briefly|one paragraph|one sentence|one page|a single (word|sentence|paragraph|page)|(don't|do not) pad)\b/i.test(sentence.text) ||
-        /\b(columns?|keys?|fields?|sections?)\s*(:|are|named|called)/i.test(sentence.text) ||
+    var limits = requirements.limit || requirements.target || Boolean(requirements.excludes) || usable.some(function (sentence) {
+      return /\b(columns?|keys?|fields?|sections?)\s*(:|are|named|called)/i.test(sentence.text) ||
         /\bif (you (find|have)|there (are|is|'s)|nothing|no|none)\b.*\b(say|return|write|use|state|leave)\b|\bnull (for|when|if)\b/i.test(sentence.text);
     });
     return { format: format, limits: limits };
+  }
+
+  // Good enough to see that "table" and "tables", or "accurate" and "accuracy", are the same idea.
+  function stem(word) {
+    var base = word.replace(/'s$/, '').replace(/ies$/, 'y').replace(/(es|s)$/, '');
+    return base.length > 7 ? base.slice(0, 6) : base;
   }
 
   // ---------------------------------------------------------------------------
@@ -408,6 +525,22 @@
       }
     });
 
+    // Short reminders such as "Be accurate. Always be accurate." count from the third time on.
+    var reminders = Object.create(null);
+    sentences.forEach(function (sentence) {
+      if (sentence.words > 7 || sentence.section === 'done') return;
+      var reminded = unique(sentence.content.filter(function (word) {
+        return !TASK_VERBS[word] && !RULE_VERBS[word] && !/^(sure|important|very|really)$/.test(word);
+      }).map(stem));
+      if (reminded.length !== 1) return;
+      reminders[reminded[0]] = (reminders[reminded[0]] || 0) + 1;
+      if (reminders[reminded[0]] > 2) duplicates.push(sentence.text);
+    });
+
+    var loops = sentences.filter(function (sentence) {
+      return sentence.content.length >= 12 && unique(sentence.content).length / sentence.content.length < 0.5;
+    });
+
     var counts = Object.create(null);
     var total = 0;
     var top = '';
@@ -421,7 +554,8 @@
     var stuffing = SCORING_CONFIG.stuffing;
     var share = total ? counts[top] / total : 0;
     var stuffed = Boolean(top) && counts[top] >= stuffing.minCount && share >= stuffing.minShare;
-    var points = duplicates.length * config.perDuplicate +
+    if (loops.length && !stuffed) duplicates.push(loops[0].text);
+    var points = duplicates.length * config.perDuplicate + (loops.length && !stuffed ? config.perLoop : 0) +
       (stuffed ? Math.round(config.max * Math.min(1, share / stuffing.fullShare)) : 0);
     return {
       points: Math.min(config.max, points),
@@ -447,29 +581,53 @@
   var PART_OF_ANSWER = /\b(each|every|per|summary|title|headline|abstract|intro|introduction|section|subject line|caption|conclusion)\b/i;
   var CONDITIONAL = /\b(if|when|unless|except|until|in the|for the|inside|outside)\b/i;
 
+  // Rough sizes, so that "one sentence" and "at least 500 words" can be compared.
+  var MOST_WORDS = { word: 1, sentence: 50, paragraph: 250, page: 800 };
+  var FEWEST_WORDS = { word: 1, sentence: 4, paragraph: 25, page: 150 };
+  var NUMBER_WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twelve: 12, 'a single': 1, 'a dozen': 12, 'a couple of': 2 };
+
+  function readSizes(sentence) {
+    var pattern = new RegExp('\\b(under|below|at most|no more than|no longer than|up to|fewer than|less than|within|maximum(?: of)?|max|over|above|at least|no (?:less|fewer) than|more than|minimum(?: of)?|min|exactly|to)?\\s*' + NUMBER + '[\\s-]+' + UNIT + '\\b(?:\\s+(maximum|max|minimum|min|or (?:less|fewer|more)))?', 'gi');
+    var sizes = [];
+    var match;
+    while ((match = pattern.exec(sentence.text))) {
+      var before = (match[1] || '').toLowerCase();
+      var after = (match[4] || '').toLowerCase();
+      var value = NUMBER_WORDS[match[2].toLowerCase()] || Number(match[2].replace(/,/g, ''));
+      var isMost = /^(under|below|at most|no more|no longer|up to|fewer|less|within|max)/.test(before) || /^(max|or less|or fewer)/.test(after);
+      var isLeast = /^(over|above|at least|no less|no fewer|more|min)/.test(before) || /^(min|or more)/.test(after);
+      sizes.push({
+        text: match[0].trim(),
+        value: value,
+        unit: match[3].toLowerCase().replace(/^bullet points?$/, 'bullet').replace(/s$/, ''),
+        most: isMost || !isLeast,
+        least: isLeast || !isMost
+      });
+    }
+    return sizes;
+  }
+
   function findContradictions(sentences) {
     var found = [];
     var highest = {};
     var lowest = {};
 
-    function number(value) { return Number(value.replace(/,/g, '')); }
-    function unitKey(unit) { return unit.toLowerCase().replace(/^bullet points?$/, 'bullet').replace(/s$/, ''); }
+    function keep(store, unit, value, size, better) {
+      if (!store[unit] || better(value, store[unit].value)) store[unit] = { value: value, text: size.text };
+    }
+    function smaller(a, b) { return a < b; }
+    function larger(a, b) { return a > b; }
 
     sentences.forEach(function (sentence) {
-      if (PART_OF_ANSWER.test(sentence.text)) return;
-      var upper = new RegExp('\\b((?:under|below|at most|no more than|up to|fewer than|less than|maximum(?: of)?|max)\\s+(\\d[\\d,]*)\\s*' + UNIT + '|(\\d[\\d,]*)\\s*' + UNIT + '\\s+(?:maximum|max|or (?:less|fewer)))\\b', 'i').exec(sentence.text);
-      var lower = new RegExp('\\b((?:over|above|at least|no (?:less|fewer) than|more than|minimum(?: of)?|min)\\s+(\\d[\\d,]*)\\s*' + UNIT + '|(\\d[\\d,]*)\\s*' + UNIT + '\\s+(?:minimum|min|or more))\\b', 'i').exec(sentence.text);
-      // "no more than 50 words" also reads as "more than 50 words", so the upper bound wins.
-      if (upper && lower && upper.index <= lower.index && upper.index + upper[0].length >= lower.index + lower[0].length) lower = null;
-      if (upper) keep(highest, upper, function (a, b) { return a < b; });
-      if (lower) keep(lowest, lower, function (a, b) { return a > b; });
+      if (PART_OF_ANSWER.test(sentence.text) || (kindOf(sentence) === 'fact' && sentence.section === 'none') || sentence.section === 'context') return;
+      readSizes(sentence).forEach(function (size) {
+        var inWords = Object.prototype.hasOwnProperty.call(MOST_WORDS, size.unit);
+        var unit = inWords ? 'word' : size.unit;
+        if (unit === 'minute') return;
+        if (size.most) keep(highest, unit, size.value * (inWords ? MOST_WORDS[size.unit] : 1), size, smaller);
+        if (size.least) keep(lowest, unit, size.value * (inWords ? FEWEST_WORDS[size.unit] : 1), size, larger);
+      });
     });
-
-    function keep(store, match, better) {
-      var value = number(match[2] || match[4]);
-      var unit = unitKey(match[3] || match[5]);
-      if (!store[unit] || better(value, store[unit].value)) store[unit] = { value: value, text: match[0] };
-    }
 
     Object.keys(highest).forEach(function (unit) {
       if (lowest[unit] && lowest[unit].value > highest[unit].value) {
@@ -489,31 +647,60 @@
     var kinds = Object.keys(exclusive);
     if (kinds.length > 1) {
       found.push('The answer cannot be only ' + exclusive[kinds[0]] + ' and only ' + exclusive[kinds[1]] + '. Pick one format.');
+    } else if (kinds.length === 1) {
+      sentences.some(function (sentence) {
+        if (CONDITIONAL.test(sentence.text) || /\bonly\b/i.test(sentence.text)) return false;
+        var other = /\b(?:include|add|write|give|provide|return|insert)\b(?: [\w-]+){0,3} (json|csv|yaml|xml|html|tables?|bullets?|bullet points?|paragraphs?|prose)\b/i.exec(sentence.text);
+        var kind = other ? other[1].toLowerCase().replace(/^bullet.*/, 'bullets').replace(/^tables$/, 'table') : '';
+        if (!kind || kind === kinds[0]) return false;
+        found.push('One line wants only ' + exclusive[kinds[0]] + ' and another asks for ' + other[1] + '. Pick one format.');
+        return true;
+      });
     }
 
-    var short = first(sentences, /\b(be (brief|concise)|(keep|make) (it|this|the (answer|response|reply)) (brief|short|concise)|as (short|brief) as possible|length: (brief|short))\b/i);
-    var long = first(sentences, /\b(exhaustive|as (much|many) details? as possible|as (detailed|long|thorough) as possible|in great detail|extremely detailed|leave nothing out)\b/i);
-    if (short && long && short !== long && !PART_OF_ANSWER.test(short.text) && !PART_OF_ANSWER.test(long.text)) {
+    var short = first(sentences, /\b(be (very |extremely )?(brief|concise)|(keep|make) (it|this|things|the (answer|response|reply)) (very |really |super |extremely )?(brief|short|concise)|as (short|brief) as possible|length: (brief|short)|(one|a single) (sentence|line|word)( only)?)\b/i);
+    var long = first(sentences, /\b(exhaustive|exhaustively|as (much|many) details? as possible|as (detailed|long|thorough) as possible|in (great|full|extreme) detail|(extremely|very|highly|super) (detailed|thorough|long|in-depth)|leave nothing out|every (possible|single) detail)\b/i);
+    if (short && long && !PART_OF_ANSWER.test(short.text) && kindOf(short) !== 'fact' && kindOf(long) !== 'fact') {
       found.push('The prompt asks for a short answer ("' + snippet(short.text) + '") and an exhaustive one ("' + snippet(long.text) + '"). Say which matters more.');
     }
 
     var toneLines = sentences.filter(function (sentence) {
-      return (sentence.section === 'tone' || /\b(tone|style|voice|sound|write)\b/i.test(sentence.text)) &&
-        !/\b(not|avoid|nor|instead|rather|between|never|than)\b/i.test(sentence.text);
+      return (sentence.section === 'tone' || /\b(tone|style|voice|sound|write|draft|be|keep)\b/i.test(sentence.text)) &&
+        kindOf(sentence) !== 'fact' &&
+        !/\b(not|avoid|nor|instead|rather|between|never|than|don't)\b/i.test(sentence.text);
     });
-    if (first(toneLines, /\bformal\b/i) && first(toneLines, /\b(casual|informal|conversational)\b/i)) {
+    if (first(toneLines, /\bformal\b/i) && first(toneLines, /\b(casual|informal|conversational|slang|chatty)\b/i)) {
       found.push('The tone is both formal and casual. Choose the one your reader expects.');
     }
 
-    ['bullets', 'bullet points', 'tables', 'headings', 'emojis?', 'citations', 'examples', 'jargon', 'markdown', 'code blocks'].forEach(function (thing) {
-      var banned = first(sentences, new RegExp('\\b(?:do not|don\'t|never|avoid) (?:use |using |include |including |add |adding )?(?:any )?' + thing + '\\b', 'i'));
-      var wanted = first(sentences, new RegExp('^(?:always |please )?(?:use|include|add) (?:[a-z]+ )?' + thing + '\\b', 'i'));
-      if (banned && wanted && !CONDITIONAL.test(banned.text) && !CONDITIONAL.test(wanted.text)) {
-        found.push('One line says "' + snippet(banned.text) + '" and another says "' + snippet(wanted.text) + '". Keep one.');
-      }
+    var asked = [];
+    var banned = [];
+    sentences.forEach(function (sentence) {
+      if (sentence.section === 'context' || CONDITIONAL.test(sentence.text)) return;
+      sentence.text.replace(/[\u2018\u2019]/g, "'").split(/[,;]\s+|\s+(?:and|but|then)\s+/i).forEach(function (part) {
+        var clause = part.replace(LEAD_IN, '').replace(/^make sure (to |you )?/i, '');
+        var no = /^(?:do not|don't|never|avoid|no|without)\s+(.+)$/i.exec(clause);
+        var yes = no ? null : /^(?:use|include|add|mention|give|show|ask|cite|provide|insert|put)\s+(.+)$/i.exec(clause);
+        if (no) banned.push({ text: clause, about: aboutOf(no[1]) });
+        else if (yes) asked.push({ text: clause, about: aboutOf(yes[1]) });
+      });
+    });
+    banned.some(function (no) {
+      if (!no.about.length) return false;
+      return asked.some(function (yes) {
+        var shared = no.about.every(function (word) { return yes.about.indexOf(word) !== -1; });
+        if (!shared || yes.about.length > no.about.length + 1) return false;
+        found.push('One line says "' + snippet(no.text) + '" and another says "' + snippet(yes.text) + '". Keep one.');
+        return true;
+      });
     });
 
     return found;
+  }
+
+  // What an instruction is about, without its verb: "use any tables" and "a table" both give "table".
+  function aboutOf(text) {
+    return unique(describe(text).content.filter(function (word) { return !/^(use|using|include|including|add|adding|mention|mentioning|give|show|ask|asking|cite|provide|insert|put)$/.test(word); }).map(stem));
   }
 
   function first(sentences, pattern) {
@@ -553,9 +740,11 @@
     var instructionWords = sentences.reduce(function (sum, sentence) { return sum + sentence.words; }, 0);
 
     var goal = readGoal(sentences);
-    var context = readContext(sentences, parsed, goal.sentence);
-    var done = readDone(sentences);
-    var output = readOutput(sentences);
+    var context = readContext(sentences, parsed);
+    var contextParts = [context.background, context.inputs, context.audience].filter(Boolean).length;
+    var requirements = readRequirements(sentences, goal.sentence);
+    var done = readDone(sentences, requirements, contextParts > 0);
+    var output = readOutput(sentences, requirements, context.inputs);
     var repetition = findRepetition(sentences);
     var contradictions = findContradictions(sentences);
     var filler = findFiller(sentences);
@@ -575,7 +764,7 @@
     var w = SCORING_CONFIG.weights;
     var breakdown = [
       { key: 'goal', label: 'Clear goal', max: w.goal.max, points: (signals.goal ? w.goal.task : 0) + (signals.goalDetail ? w.goal.detail : 0) },
-      { key: 'context', label: 'Useful context', max: w.context.max, points: (signals.background ? w.context.background : 0) + (signals.inputs || signals.audience ? w.context.inputs : 0) },
+      { key: 'context', label: 'Useful context', max: w.context.max, points: (contextParts >= 1 ? w.context.first : 0) + (contextParts >= 2 ? w.context.second : 0) },
       { key: 'done', label: 'Definition of done', max: w.done.max, points: (signals.done ? w.done.definition : 0) + (signals.doneCheckable ? w.done.checkable : 0) },
       { key: 'output', label: 'Output format and limits', max: w.output.max, points: (signals.outputFormat ? w.output.format : 0) + (signals.outputLimits ? w.output.limits : 0) }
     ];
@@ -595,14 +784,14 @@
 
     var gates = {
       goal: signals.goal,
-      context: signals.background || signals.inputs || signals.audience,
+      context: contextParts > 0,
       done: signals.done,
       lean: Boolean(text) && contradictions.length === 0 &&
         repetition.points < SCORING_CONFIG.leanGate.repetition &&
         filler.points < SCORING_CONFIG.leanGate.filler
     };
 
-    var suggestions = text ? buildSuggestions(signals, repetition, contradictions, filler, instructionWords) : [];
+    var suggestions = text ? buildSuggestions(signals, contextParts, repetition, contradictions, filler, instructionWords) : [];
 
     return {
       score: score,
@@ -623,16 +812,16 @@
     return items.reduce(function (sum, item) { return sum + item.points; }, 0);
   }
 
-  function buildSuggestions(signals, repetition, contradictions, filler, instructionWords) {
+  function buildSuggestions(signals, contextParts, repetition, contradictions, filler, instructionWords) {
     var list = contradictions.slice();
     if (repetition.stuffedWord) list.push('"' + repetition.stuffedWord + '" appears ' + repetition.stuffedCount + ' times. Repeating a word does not make a model weigh it more.');
     if (repetition.duplicates.length) list.push('Say this once: "' + snippet(repetition.duplicates[0]) + '"' + (repetition.duplicates.length > 1 ? ' (and ' + (repetition.duplicates.length - 1) + ' more repeated)' : '') + '.');
     if (!signals.goal) list.push('Say what you want done in one sentence that starts with a verb and names the thing to work on.');
     else if (!signals.goalDetail) list.push('Make the goal more specific: name what matters most, or why you need it.');
-    if (!signals.done) list.push('Say when the work is done, for example "You\'re done when every changed function has been checked."');
+    if (!signals.done) list.push('Say what the answer must include or achieve, so you both know when it is done. For example: "End with a date for the repair."');
     else if (!signals.doneCheckable) list.push('Make "done" something you could check, such as a count, a test that passes or a question the reader can answer.');
-    if (!signals.background) list.push('Add the background a new colleague would need: the situation, what has gone wrong before, or what the result is for.');
-    if (!signals.inputs && !signals.audience) list.push('Name who will read the answer, or paste the material to work from.');
+    if (contextParts < 2 && !signals.background) list.push('Add the background a new colleague would need: the situation, what has gone wrong before, or what the result is for.');
+    else if (contextParts < 2) list.push('Name who will read the answer, or paste the material to work from.');
     if (!signals.outputFormat) list.push('Say what the answer should look like, such as a table, an email, or the fields to give for each item.');
     if (!signals.outputLimits) list.push('Set a limit on the answer: a length, the exact fields, or what to say when there is nothing to report.');
     if (filler.wordLists.length) list.push('This line is a list of prompt terms, not an instruction: "' + snippet(filler.wordLists[0].text) + '".');
