@@ -13,7 +13,10 @@
 
   var SCORING_CONFIG = {
     thresholds: { excellent: 90, strong: 80, good: 70, needsDetail: 50 },
-    copyGateThreshold: 70,
+    // Strict mode blocks copying below this score, or when one of these checks fails. The other
+    // checks are advice: patterns miss some good prompts, so they lower the score but never block.
+    copyGateThreshold: 60,
+    blockingGates: ['goal', 'lean'],
     maxSuggestions: 6,
     vagueTerms: [
       'stuff', 'things', 'good', 'nice', 'better', 'quickly', 'asap', 'simple',
@@ -123,12 +126,14 @@
   var OUTPUT_VERBS = /\b(return|returns|give|provide|respond|reply|output|write|format|present|produce|deliver|create|list|include|answer|make|draft|state|report|use|show)\b/i;
   var FORMAT_NOUNS = /\b(json|csv|yaml|xml|html|markdown|tables?|bullets?|bullet points?|bulleted|numbered|list|checklist|e-?mail|memo|report|paragraphs?|sections?|columns?|headings?|code block|diff|patch|slides?|outline|template|one-pager|prose)\b/i;
   // Things people ask for by name. Naming one already says what the answer looks like.
-  var DELIVERABLES = /\b(agenda|article|bio|blog post|brief|caption|chart|comparison|cover letter|description|e-?mails?|essay|explanation|faqs?|function|guide|headlines?|ideas|invite|invitation|itinerary|job (ad|post)|letter|list|memo|menu|message|newsletter|note|notes|options|outline|pitch|plan|poem|policy|post|proposal|query|questions|ranking|recipes?|reply|report|resume|review|schedule|script|slides?|speech|spreadsheet|statement|story|summary|table|talk|taglines?|template|text|timeline|titles?|toast|tweet)\b/i;
+  var DELIVERABLES = /\b(agenda|article|bio|formula|blog post|brief|caption|chart|comparison|cover letter|description|e-?mails?|essay|explanation|faqs?|function|guide|headlines?|ideas|invite|invitation|itinerary|job (ad|post)|letter|list|memo|menu|message|newsletter|note|notes|options|outline|pitch|plan|poem|policy|post|proposal|query|questions|ranking|recipes?|reply|report|resume|review|schedule|script|slides?|speech|spreadsheet|statement|story|summary|table|talk|taglines?|template|text|timeline|titles?|toast|tweet)\b/i;
   var AS_FORMAT = /\b(in|as|into) ((a|an|one|two|three|four|five|\d+) )?([a-z-]+ )?(json|csv|yaml|xml|html|markdown|table|bullets?|bullet points?|list|checklist|e-?mail|memo|outline|slides?|paragraphs?|sentences?)\b/i;
-  var NUMBER = '(\\d[\\d,.]*|one|two|three|four|five|six|seven|eight|nine|ten|twelve|a dozen|a couple of|a single)';
+  var NUMBER = '(\\d[\\d,.]*|one|two|three|four|five|six|seven|eight|nine|ten|twelve|a dozen|a couple of|a few|a single|a full)';
   var UNIT = '(words?|sentences?|paragraphs?|pages?|characters?|tokens?|lines?|rows?|items?|bullets?|bullet points?|steps?|minutes?)';
   var COUNTABLE = '(words?|sentences?|paragraphs?|pages?|characters?|tokens?|lines?|rows?|items?|bullets?|steps?|sections?|columns?|points?|ideas?|options?|examples?|questions?|tips?|reasons?|parts?|slides?|versions?|choices?|suggestions?|names?|headlines?|titles?|recipes?|meals?|dinners?|exercises?|risks?|things?)';
   var COUNTED = new RegExp('\\b' + NUMBER + '[\\s-]+([a-z-]+\\s+){0,2}' + COUNTABLE + '\\b', 'i');
+  // Nobody measures anything but writing in paragraphs, so this is about the answer wherever it stands.
+  var WRITTEN_LENGTH = new RegExp('\\b' + NUMBER + '[\\s-]+([a-z-]+\\s+){0,2}(sentences?|paragraphs?|bullets?|bullet points?)\\b', 'i');
   // A figure the result has to reach, such as "under 5 seconds", "within $400" or "95% of cases".
   var TARGET = /\b(under|below|within|at most|at least|up to|no (more|less|fewer|later) than|less than|more than|fewer than|max(imum)?( of)?|min(imum)?( of)?|by|before|over|exactly|per)\s+[$\u20ac\u00a3]?\d|\b\d[\d.,]*\s*(%|percent\b)|[$\u20ac\u00a3]\d[\d.,]*\s+(or less|max|maximum|budget|limit)/i;
   var SHORTNESS = /\b(concise|concisely|brief|briefly|short|one[- ]page|(don't|do not) pad|no longer than)\b/i;
@@ -330,7 +335,7 @@
   var REQUEST = /^(?:you (?:will|should|need to)|(?:your|the|my|our) (?:task|goal|job|objective|aim) is(?: for you)? to|(?:i|we)(?:'d| would) (?:like|love)(?: you)?(?: to)?|(?:i|we) (?:want|need)(?: you)?(?: to)?|(?:i'm|i am|we're|we are) (?:looking for|trying to)|help (?:me|us)(?: to| with)?|(?:can|could|would|will) you(?: please)?(?: help me(?: to| with)?)?)\s+/i;
   var QUESTION_WORD = /^(?:what|what's|which|who|who's|how|how's|why|when|where|is|are|do|does|did|can|could|should|would|will)\b/i;
   // "It should cite sources" and "They need to know the deadline" set requirements in plain statements.
-  var STATED_RULE = /^(?:it|this|that|they|these|he|she|you|there|everything|nothing|(?:the|each|every|all|any|my|our) [\w' -]{2,40}?)\s+(?:should|must|needs?|has to|have to|can't|cannot|can only|shouldn't|mustn't|wants?)\b/i;
+  var STATED_RULE = /^(?:it|this|that|they|these|you|there|everything|nothing|(?:the|each|every|all|any) [\w' -]{2,40}?)\s+(?:really |always |also |still )?(?:should|must|needs?|has to|have to|can't|cannot|can only|shouldn't|mustn't|wants?)\b/i;
   var EXCLUDES = /\b(without|leave out|leaving out|leave (it|them|that) out|skip|avoid|exclude|omit|don't|do not|never|no|not|only|nothing|except)\b/i;
 
   // Sorts a sentence into what it does: asks a question, asks for work, sets a rule, or informs.
@@ -341,6 +346,8 @@
       return REQUEST.test(text) ? 'task' : 'question';
     }
     if (REQUEST.test(text) || TASK_VERBS[opener]) return 'task';
+    // "Column B has dates, and I need one formula that..." asks halfway through the sentence.
+    if (text.split(/[,;]\s+|\s+(?:and|but|so)\s+/i).slice(1).some(function (part) { return REQUEST.test(part.replace(LEAD_IN, '')); })) return 'task';
     // "A polite letter to the landlord that..." names the work without a verb.
     if (/^(?:a|an|one|two|three)\s/i.test(text) && DELIVERABLES.test(text.split(/\s+/).slice(0, 7).join(' '))) return 'task';
     // "Using only the notes below, write a summary" puts the verb after the first comma.
@@ -420,7 +427,7 @@
 
   // Everything the answer can be held to: limits, targets, exclusions and things it has to contain.
   function readRequirements(sentences, goalSentence) {
-    var found = { content: [], limit: false, target: false, each: false, excludes: false, question: false };
+    var found = { content: [], limit: false, target: false, each: false, excludes: false, question: false, written: false };
     var seen = Object.create(null);
 
     function addContent(text, minimum) {
@@ -447,6 +454,7 @@
         // Notes such as "Two adults, no nuts, under 30 minutes each".
         found.limit = true;
       }
+      if (WRITTEN_LENGTH.test(text)) found.limit = found.written = true;
 
       var clauses = text.split(/[,;:]\s+|\s+(?:and|but|then|so)\s+|\s+[\u2013\u2014-]\s+/i);
       clauses.forEach(function (clause, index) {
@@ -490,7 +498,7 @@
 
   function readOutput(sentences, requirements, inputs) {
     var usable = sentences.filter(isUsable);
-    var format = requirements.content.length >= 2 || requirements.question || usable.some(function (sentence) {
+    var format = requirements.content.length >= 2 || requirements.question || requirements.written || usable.some(function (sentence) {
       var kind = kindOf(sentence);
       if (sentence.section === 'output') return sentence.specific.length > 0 || FORMAT_NOUNS.test(sentence.text) || COUNTED.test(sentence.text);
       if (AS_FORMAT.test(sentence.text)) return true;
@@ -605,7 +613,7 @@
   // Rough sizes, so that "one sentence" and "at least 500 words" can be compared.
   var MOST_WORDS = { word: 1, sentence: 50, paragraph: 250, page: 800 };
   var FEWEST_WORDS = { word: 1, sentence: 4, paragraph: 25, page: 150 };
-  var NUMBER_WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twelve: 12, 'a single': 1, 'a dozen': 12, 'a couple of': 2 };
+  var NUMBER_WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twelve: 12, 'a single': 1, 'a dozen': 12, 'a couple of': 2, 'a few': 3, 'a full': 1 };
 
   function readSizes(sentence) {
     var pattern = new RegExp('\\b(under|below|at most|no more than|no longer than|up to|fewer than|less than|within|maximum(?: of)?|max|over|above|at least|no (?:less|fewer) than|more than|minimum(?: of)?|min|exactly|to)?\\s*' + NUMBER + '[\\s-]+' + UNIT + '\\b(?:\\s+(maximum|max|minimum|min|or (?:less|fewer|more)))?', 'gi');
@@ -640,7 +648,7 @@
     function larger(a, b) { return a > b; }
 
     sentences.forEach(function (sentence) {
-      if (PART_OF_ANSWER.test(sentence.text) || (kindOf(sentence) === 'fact' && sentence.section === 'none') || sentence.section === 'context') return;
+      if (PART_OF_ANSWER.test(sentence.text) || (kindOf(sentence) === 'fact' && sentence.section === 'none' && !/\b(under|at most|no more than|max|maximum)\b/i.test(sentence.text)) || sentence.section === 'context') return;
       readSizes(sentence).forEach(function (size) {
         var inWords = Object.prototype.hasOwnProperty.call(MOST_WORDS, size.unit);
         var unit = inWords ? 'word' : size.unit;
@@ -661,7 +669,7 @@
       if (/\bnot only\b/i.test(sentence.text)) return;
       var match = /\b(json|csv|yaml|xml|html|markdown table|table|prose|bullets?|bullet points?|plain text)\s+only\b/i.exec(sentence.text) ||
         /\b(json|csv|yaml|xml|html|markdown table|table|prose|bullets?|bullet points?|plain text)\b[^.]{0,20}\band nothing else\b/i.exec(sentence.text) ||
-        /\bnothing but (?:a |an )?(json|csv|yaml|xml|html|markdown table|table|prose|bullets?|bullet points?|plain text)\b/i.exec(sentence.text) ||
+        /\bnothing but (?:a |an )?(?:valid |plain |raw )?(json|csv|yaml|xml|html|markdown table|table|prose|bullets?|bullet points?|plain text)\b/i.exec(sentence.text) ||
         /\b(?:return|respond|reply|answer|output)\b[^.]{0,30}\bonly\b[^.]{0,20}?\b(json|csv|yaml|xml|html|markdown table|table|prose|bullets?|bullet points?|plain text)\b/i.exec(sentence.text);
       if (!match) return;
       var kind = match[1].toLowerCase().replace('markdown ', '').replace(/^bullet.*/, 'bullets');
@@ -673,7 +681,7 @@
     } else if (kinds.length === 1) {
       sentences.some(function (sentence) {
         if (CONDITIONAL.test(sentence.text) || /\bonly\b/i.test(sentence.text)) return false;
-        var other = /\b(?:include|add|write|give|provide|return|insert|show|start|begin|open|end|finish|close)\b(?: [\w-]+){0,5} (json|csv|yaml|xml|html|tables?|bullets?|bullet points?|paragraphs?|prose)\b/i.exec(sentence.text);
+        var other = /\b(?:include|add|write|give|provide|return|insert|put|show|start|begin|open|end|finish|close)\b(?: [\w-]+){0,5} (json|csv|yaml|xml|html|tables?|bullets?|bullet points?|paragraphs?|prose)\b/i.exec(sentence.text);
         var kind = other ? other[1].toLowerCase().replace(/^bullet.*/, 'bullets').replace(/^tables$/, 'table') : '';
         if (!kind || kind === kinds[0]) return false;
         found.push('One line wants only ' + exclusive[kinds[0]] + ' and another asks for ' + other[1] + '. Pick one format.');
@@ -682,7 +690,7 @@
     }
 
     var short = first(sentences, /\b(be (very |extremely )?(brief|concise)|(keep|make) (it|this|things|the (answer|response|reply)) (very |really |super |extremely )?(brief|short|concise)|as (short|brief) as possible|length: (brief|short)|(one|a single) (sentence|line|word)( only)?)\b/i);
-    var long = first(sentences, /\b(exhaustive|exhaustively|as (much|many) details? as possible|as (detailed|long|thorough) as possible|in (great|full|extreme) detail|(extremely|very|highly|super) (detailed|thorough|long|in-depth)|leave nothing out|every (possible|single) detail)\b/i);
+    var long = first(sentences, /\b(exhaustive|exhaustively|as (much|many) details? as possible|as (detailed|long|thorough) as possible|in (great|full|extreme) detail|(extremely|very|highly|super) (detailed|thorough|long|in-depth)|leave nothing out|(don't|do not) leave anything out|every (possible|single) detail)\b/i);
     if (short && long && !PART_OF_ANSWER.test(short.text) && kindOf(short) !== 'fact' && kindOf(long) !== 'fact') {
       found.push('The prompt asks for a short answer ("' + snippet(short.text) + '") and an exhaustive one ("' + snippet(long.text) + '"). Say which matters more.');
     }
@@ -828,6 +836,8 @@
 
     return {
       score: score,
+      copyReady: score >= SCORING_CONFIG.copyGateThreshold &&
+        SCORING_CONFIG.blockingGates.every(function (key) { return gates[key]; }),
       wordCount: wordCount,
       instructionWords: instructionWords,
       label: labelForScore(score),
@@ -901,7 +911,7 @@
     var t = SCORING_CONFIG.thresholds;
     if (score === 0) return 'Fill the builder or paste a prompt to get a live rating.';
     var missing = Object.keys(gates).filter(function (key) { return !gates[key]; });
-    if (missing.length) return score >= t.good ? 'Usable, but at least one of the four checks below still needs attention.' : 'Fix the checks marked below before you use this for important work.';
+    if (missing.length) return score >= t.good ? 'Usable, but at least one of the four checks below needs attention.' : 'Fix the checks marked below before you use this for important work.';
     if (score >= t.excellent) return 'Ready to try. The goal, the context and the finish line are clear, and nothing gets in the way.';
     if (score >= t.good) return 'Usable. The fixes below would make the result more predictable.';
     return 'The basics are there. Add the missing detail below.';

@@ -119,7 +119,7 @@
       if (!el) return;
       var pass = analysis.gates[name.toLowerCase()];
       el.classList.toggle('pass', Boolean(pass));
-      el.classList.toggle('fail', !pass && analysis.wordCount > 0);
+      el.classList.toggle('fail', !pass && analysis.wordCount > 0 && SCORING_CONFIG.blockingGates.indexOf(name.toLowerCase()) !== -1);
     });
 
     var breakdownHtml = analysis.breakdown.map(function (item) {
@@ -145,15 +145,14 @@
 
     var threshold = SCORING_CONFIG.copyGateThreshold;
     var strict = $(selectors.strictMode).checked;
-    var gatesPassed = Object.keys(analysis.gates).every(function (key) { return analysis.gates[key]; });
-    var canCopy = Boolean($(selectors.finalPrompt).value.trim()) && (!strict || (analysis.score >= threshold && gatesPassed));
+    var canCopy = Boolean($(selectors.finalPrompt).value.trim()) && (!strict || analysis.copyReady);
     $(selectors.copyPrompt).disabled = !canCopy;
     var gate = $(selectors.copyGate);
     gate.classList.toggle('pass', canCopy);
     gate.classList.toggle('fail', !canCopy && analysis.wordCount > 0);
     gate.textContent = canCopy ? 'Copy ready' : (strict ? 'Score gate active' : 'Copy allowed');
     $(selectors.copyHelp).textContent = strict
-      ? 'Strict mode requires a score of at least ' + threshold + ' and all four checks to pass before copying.'
+      ? 'Strict mode requires a score of at least ' + threshold + ', a clear goal and a lean prompt before copying. The other two checks are advice.'
       : 'Strict mode is off. You can copy any prompt, and the score still shows what could be better.';
   }
 
