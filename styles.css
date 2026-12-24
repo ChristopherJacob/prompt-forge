@@ -70,15 +70,11 @@ button:disabled { cursor: not-allowed; opacity: 0.52; }
 }
 .brand { display: flex; align-items: center; gap: 0.8rem; }
 .brand-mark {
-  display: inline-grid;
-  place-items: center;
+  display: block;
+  flex: none;
   width: 42px;
   height: 42px;
-  border-radius: 14px;
-  background: linear-gradient(135deg, var(--primary), var(--success));
-  color: white;
-  font-weight: 800;
-  letter-spacing: -0.06em;
+  border-radius: 10px;
   box-shadow: 0 12px 30px rgba(98, 87, 255, 0.28);
 }
 .brand strong { display: block; letter-spacing: -0.03em; }
