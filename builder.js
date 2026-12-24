@@ -55,10 +55,9 @@
     return new Array(longest + 2).join(character);
   }
 
-  // Pasted headings, or a code fence that never closes, would run into the sections that follow.
+  // Pasted headings or code fences would run into the sections that follow.
   function breaksMarkdown(body) {
-    var fences = body.match(/^\s{0,3}(`{3,}|~{3,})/gm) || [];
-    return /^\s{0,3}#{1,6}\s/m.test(body) || fences.length % 2 === 1;
+    return /^\s{0,3}(#{1,6}\s|`{3,}|~{3,})/m.test(body);
   }
 
   function createSection(style, title, tag, body, isMaterial) {

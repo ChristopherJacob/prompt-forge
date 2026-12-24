@@ -175,6 +175,31 @@ describe('analyzePrompt — penalties', () => {
   });
 });
 
+describe('analyzePrompt — source material and compatible rules never block a good prompt', () => {
+  const base =
+    'Draft a launch post for our audit log aimed at security teams. Our customers asked for it after a breach review last year. ' +
+    "You're done when a security lead could decide whether to turn it on. Format it as a blog post.";
+
+  test.each([
+    ['repetitive text after an inline label', '\nInput: ' + 'error timeout on server retry. '.repeat(20)],
+    ['clashing rules after an inline label', '\nText: Do not use bullets. Use bullets.'],
+    ['tags under a source heading', '\n### Source material\nfirst line\n<instructions>\nDo not use bullets. Use bullets.\n</instructions>'],
+    ['text after a code block in the source', '\n### Source material\nfirst line\n```\ncode\n```\nDo not use bullets. Use bullets.'],
+    ['two rules against outside sources', ' Only use the provided notes. Do not use external sources.'],
+    ['a rule against browsing', ' Only use the provided notes. Never browse the web.'],
+    ['a rule with a curly apostrophe', ' Only use the provided notes. Don\u2019t cite external sources.']
+  ])('%s', (_name, extra) => {
+    const result = analyzePrompt(base + extra);
+    expect(result.penalties).toEqual([]);
+    expect(result.copyReady).toBe(true);
+  });
+
+  test('asking for outside sources after ruling them out is still a clash', () => {
+    const result = analyzePrompt(base + ' Only use the provided notes. Cite three external sources.');
+    expect(result.gates.lean).toBe(false);
+  });
+});
+
 describe('analyzePrompt — result shape', () => {
   test('score is points earned minus penalties, and at least 1 for any text', () => {
     [FOCUSED, KEYWORD_FILLER, CONTRADICTORY, 'Hello'].forEach(prompt => {
