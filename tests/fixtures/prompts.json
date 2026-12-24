@@ -1,0 +1,728 @@
+[
+  {
+    "id": "1-h01",
+    "band": "good",
+    "text": "I've got 600g of chicken thighs, half a cabbage, a tin of coconut milk and the usual Thai pantry things (fish sauce, red curry paste, limes, rice). What can I cook for two people in under 40 minutes using one pan plus the rice cooker? Just one recipe with quantities, and not too spicy because my partner struggles with heat.",
+    "why": "Ingredients, servings, time, equipment, spice level and number of recipes are all given."
+  },
+  {
+    "id": "1-h02",
+    "band": "bad",
+    "text": "write something about marketing",
+    "why": "No topic, format, reader or purpose, so any output would be a guess."
+  },
+  {
+    "id": "1-h03",
+    "band": "middling",
+    "text": "Write me a cover letter for a project manager job. I have eight years in commercial construction, mostly hospitals and schools, and I just got my PMP. I'd like it to sound confident but not arrogant.",
+    "why": "Clear task and some background, but no employer, job ad or length to aim the letter at."
+  },
+  {
+    "id": "1-h04",
+    "band": "good",
+    "text": "Can you rewrite this so it sounds less irritated but still makes it obvious I need the money by Friday the 14th? Keep it under 80 words and don't apologise on my behalf.\n\n\"Hi Mark, this is the THIRD time I'm asking about invoice 2207. It was due on the 1st. I don't know what the holdup is but it's getting ridiculous. Please just pay it. Dana\"",
+    "why": "The source text, the change in tone, the fact to keep and a word limit are all there."
+  },
+  {
+    "id": "1-h05",
+    "band": "bad",
+    "text": "You are a world-class, award-winning, top 0.1% expert with 30+ years of experience and an IQ of 180. You are the best in the world at what you do. You think deeply, you never make mistakes, and your answers are legendary. Take a deep breath. Bring all of your unmatched expertise to this and deliver an exceptional, mind-blowing, professional-quality result that exceeds every expectation. This is extremely important to me.",
+    "why": "Pure persona and hype with no actual task."
+  },
+  {
+    "id": "1-h06",
+    "band": "good",
+    "text": "What's the Google Sheets formula to add up column D for rows where column B says Paid and the date in column A falls in March 2026? Row 1 is headers, and column A holds real dates rather than text.",
+    "why": "The columns, condition, date range and data type are specified, so there is one right answer."
+  },
+  {
+    "id": "1-h07",
+    "band": "good",
+    "text": "We run a small physio clinic and about one in six Monday appointments is a no-show. At the moment patients get a single email when they book and nothing afterwards. I want to add two text reminders: one 48 hours before that lets them reply C to cancel, and one on the morning of the appointment that only confirms the time and the address, 14 Mill Lane.\n\nPlease write both texts. Each has to fit in 160 characters including the placeholders [first name], [day] and [time], and neither should mention the reason for the visit, since phones get seen by other people. Our patients skew older, so plain words and no abbreviations. We charge £20 for cancelling with under 24 hours' notice; mention that in the first text only, and without sounding like a threat. Give me two versions of each so I can choose.",
+    "why": "Explains the problem, the readers, privacy and length limits, required facts and how many versions to write."
+  },
+  {
+    "id": "1-h08",
+    "band": "bad",
+    "text": "Write a comprehensive, in-depth guide to starting a vegetable garden that covers soil, sunlight, watering, pests, seasonal planting, tools and composting in full detail with examples for each. It should leave nothing out. The whole guide must be no more than 60 words.",
+    "why": "Demands exhaustive detail on seven topics and a 60-word cap, which cannot both be met."
+  },
+  {
+    "id": "1-h09",
+    "band": "good",
+    "text": "<task>\nSort each customer comment into exactly one category and flag the ones that need a human reply today.\n</task>\n\n<categories>\nbilling: charges, refunds, invoices\ndelivery: late, missing or damaged parcels\nproduct: quality, sizing, faults\npraise: positive, nothing to fix\nother: anything that doesn't fit above\n</categories>\n\n<rules>\nIf a comment touches two categories, pick the one the customer wants solved.\nUrgent means someone mentions a safety problem, a legal threat, or being charged twice.\nLeave spelling mistakes in the comments as they are.\n</rules>\n\n<comments>\n1. Jumper is lovely but you took the money twice??\n2. Third week waiting for order 88120\n3. Best socks I have ever owned\n4. The heater started smoking when i plugged it in\n</comments>\n\nReturn a CSV with the columns id, category, urgent (yes or no), and a reason of ten words or fewer.",
+    "why": "Defined categories, a tie-break rule, a definition of urgent, the data and an exact return shape."
+  },
+  {
+    "id": "1-h10",
+    "band": "middling",
+    "text": "Can you summarise this report for me?\n\n---\nQ3 Facilities Review (excerpt)\nEnergy spend rose 11% against Q2, driven by the Leeds site chiller failure. Two leases expire in the next nine months (Bristol, Hull). Occupancy averaged 43% on Mondays and Fridays and 71% midweek. The cleaning contract was re-tendered at 6% below the previous rate...\n[rest of 18-page report pasted here]\n---",
+    "why": "The task and source are clear, but not who the summary is for, how long it should be or what matters most."
+  },
+  {
+    "id": "1-h11",
+    "band": "good",
+    "text": "I'm revising for a high school biology test tomorrow and I keep mixing up mitosis and meiosis. Explain the difference in about 150 words, then quiz me with five questions, one at a time, waiting for my answer before you tell me if I got it right.",
+    "why": "Level, sticking point, length and the way the quiz should run are all clear."
+  },
+  {
+    "id": "1-h12",
+    "band": "bad",
+    "text": "blog post SEO viral engaging fitness gym weight loss tips 2026 trending keywords high quality unique human-written plagiarism free optimized ranking google first page catchy title hook CTA conversion professional",
+    "why": "A string of keywords with no actual request, angle or reader."
+  },
+  {
+    "id": "1-h13",
+    "band": "good",
+    "text": "I need a bash one-liner for Ubuntu 22.04 that lists every .log file under /var/log bigger than 100 MB and not modified in the last 14 days, showing size and path, largest first. It should only list them, not delete anything. Add a sentence explaining each part, because I'll be handing it to a junior.",
+    "why": "System, path, filters, sort order, safety limit and the reader of the explanation are all stated."
+  },
+  {
+    "id": "1-h14",
+    "band": "good",
+    "text": "# Why I'm asking\nMy landlord has kept £640 of my £1,100 deposit for \"professional cleaning and repainting\". I rented the flat in Manchester for three years on an assured shorthold tenancy and moved out on 2 May. The deposit is held with a government-backed protection scheme.\n\n# What I have\n- The check-in inventory, which describes the walls as \"some scuffs, fair condition\"\n- Dated photos from the day I left, showing the flat clean\n- No receipts from the landlord, although I asked for them on 9 May\n\n# What to write\nA firm, polite letter to the landlord, one page at most, that disputes both deductions, points to the evidence above, asks for the £640 within 14 days, and says I'll use the scheme's free dispute service if that doesn't happen.\n\n# Please avoid\nThreatening court, or quoting a law unless you're confident it applies in England. After the letter, list separately anything I should check before I send it.",
+    "why": "Facts, evidence, amount, deadline, tone, length and jurisdiction are given, along with what to avoid."
+  },
+  {
+    "id": "1-h15",
+    "band": "bad",
+    "text": "I need you to go through the customer interview transcript below and pull out the main pain points for our product team, who are deciding what to fix next quarter. Group similar complaints together, put the most frequent first, and include one short quote for each so the team can hear the customer's own words.\n\nYour reply must be a single valid JSON array and nothing else, because a script reads it directly and any text outside the array will break the import. Use the keys \"theme\", \"count\" and \"quote\".\n\nStart your reply with a friendly paragraph that introduces the findings, then show the themes in a Markdown table with bold headers, and finish with a few sentences on what surprised you.\n\n[[TRANSCRIPT]]\nInterviewer: What slows you down?\nP4: Exporting. Every time. I click it and just wait, then it times out.\nInterviewer: Anything else?\nP4: I can never find last month's reports. And the export, honestly, it's the export.\n[[END TRANSCRIPT]]",
+    "why": "Otherwise decent, but it demands JSON with nothing outside it and also an intro, a table and closing remarks."
+  },
+  {
+    "id": "1-h16",
+    "band": "middling",
+    "text": "Write a Python script that cleans up my customer CSV. There are duplicates and the phone numbers are a mess, and some of the names are in all caps.",
+    "why": "The goal is clear, but the columns, what counts as a duplicate and the wanted phone format are missing."
+  },
+  {
+    "id": "1-h17",
+    "band": "good",
+    "text": "We land in Lisbon at 9am on a Tuesday in May and fly out at 8pm the same day: two adults and a six-year-old, hand luggage only, no car. How would you spend the day so there's not much walking uphill, a proper lunch under €60 for the three of us, and we're back at the airport by 6? Give me one plan with rough times, plus a swap if it rains.",
+    "why": "Times, group, budget, mobility limit and the shape of the plan are all given."
+  },
+  {
+    "id": "1-h18",
+    "band": "bad",
+    "text": "help with my code it doesnt work",
+    "why": "No code, language, error or expected behaviour."
+  },
+  {
+    "id": "1-h19",
+    "band": "good",
+    "text": "This function is meant to return the average order value per customer, but it crashes in production for customers who have no orders, and I also think the refund handling is wrong.\n\n```python\ndef avg_order_value(orders_by_customer):\n    result = {}\n    for cust, orders in orders_by_customer.items():\n        total = 0\n        for o in orders:\n            if o[\"status\"] != \"refunded\":\n                total += o[\"amount\"]\n        result[cust] = total / len(orders)\n    return result\n```\n\nRefunded orders should be left out of both the total and the count. A customer with no remaining orders should come back as None, not 0, because the dashboard treats those differently. Amounts are Decimals and must stay that way. Keep the function name and the argument as they are since six other modules call it.\n\nShow me the corrected function, say in two or three sentences what was wrong, and write pytest tests for an empty list, an all-refunded customer and a mixed one. We're on Python 3.11 with no extra dependencies.",
+    "why": "Includes the code, the symptom, the correct behaviour, compatibility limits and the tests to write."
+  },
+  {
+    "id": "1-h20",
+    "band": "bad",
+    "text": "Please write a good email. The email should be good and professional. Make sure the email is professional. It must be a good email that is well written and professional. The email needs to be written well. Do not write a bad email. Write a professional, good email. Remember, it is very important that the email is good. The email should be professional.",
+    "why": "Repeats the same empty quality words and never says what the email is about or who gets it."
+  },
+  {
+    "id": "1-h21",
+    "band": "middling",
+    "text": "Plan a trip to Japan for us this spring, about two weeks. We like food, hiking and old towns, and we'd rather not spend every day in big cities.",
+    "why": "Length and interests are clear, but the budget, dates, group and pace are missing."
+  },
+  {
+    "id": "1-h22",
+    "band": "good",
+    "text": "Translate the note below into friendly, informal Mexican Spanish for my son's babysitter. Keep the medicine name and the dose exactly as written, and tell me afterwards if anything could be misread.\n\n<<<\nHi Lupita! Leo had a fever last night, but he's fine now. If it goes over 38.5 again, give him 5 ml of children's paracetamol and text me straight away. No swimming today, please. There's soup in the fridge.\n>>>",
+    "why": "Supplies the text, the regional variety, tone, reader and exactly what must not change."
+  },
+  {
+    "id": "1-h23",
+    "band": "bad",
+    "text": "# Role\nExpert\n\n# Background\nSee above.\n\n# Objective\nAchieve the objective.\n\n# Requirements\n- High quality\n- Meets requirements\n- TBD\n\n# Tone\nAppropriate\n\n# Deliverable\nThe final deliverable",
+    "why": "It has the layout of a detailed brief, but every heading is empty or circular."
+  },
+  {
+    "id": "1-h24",
+    "band": "good",
+    "text": "I manage IT for a 45-person architecture firm and I have to move us off an ageing on-site file server (Windows Server 2016, about 6 TB, mostly CAD and PDF files) to SharePoint and OneDrive before the server's support contract ends on 30 September. I'd like a migration plan I can put in front of the two partners who sign off spending, and then use myself as a working checklist.\n\nHere is the situation. Everyone already has Microsoft 365 Business Premium, but people only use it for email and Teams chat. The server has eleven top-level shares. Four are live project folders used daily, five are archives nobody has opened in over a year, one holds HR and payroll and is restricted to three people, and one is a dumping ground called \"Misc\" that no one will admit to owning. Some of the CAD drawings reference other files by drive letter (P:\\), and those links break if the path changes. That worries me more than anything else here, because the draughting team lost two days to it when we last moved a folder.\n\nOur internet line is 200 Mbps up and down. I can work evenings and one weekend a month, and I have around £8,000 for tools or outside help. There is one other person in IT, part time, on Tuesdays and Thursdays. The firm shuts down for the second and third weeks of August, which looks like the obvious window for the riskiest part, but tell me if you think that's a mistake.\n\nI'd like the plan to cover:\n\n1. The order in which to move the shares, and why that order.\n2. What to do about the linked CAD files. Give me two or three realistic options with their drawbacks, then say which you'd choose for a firm our size.\n3. How to test each move before people depend on it, and how to go back if it fails.\n4. What staff need to be told, and when. A few lines on each message is enough; I'll write them up myself.\n5. A week-by-week timeline from 1 June to 30 September that respects the hours above.\n6. A rough cost breakdown that stays within the £8,000, with anything you're estimating marked as an estimate.\n\nPut a half-page summary at the top for the partners, who aren't technical and mainly care about cost, disruption and the chance of losing work. Everything after that can assume I know what I'm doing, so skip explaining what SharePoint is. Leave the HR share out of the general migration and give it its own short section, because its permissions have to be checked by hand.\n\nIf SharePoint storage limits or licence terms affect the plan, state the figure you're relying on and tell me to verify it, since those change. Where you've had to assume something about our setup, collect the assumptions in one list at the end so I can correct them in one go.",
+    "why": "Long, but every part does work: situation, limits, readers, required sections and how to treat uncertainty."
+  },
+  {
+    "id": "1-h25",
+    "band": "bad",
+    "text": "Using only the article pasted below, and absolutely no outside knowledge or other sources, write a 300-word summary for our newsletter. Back up each point with at least three recent statistics from other studies, with links, that are not in the article.\n\n=== ARTICLE ===\nCity cyclists reported fewer near misses after the council added kerb-separated lanes on Harbour Road, according to a survey of 212 riders...\n=== END ===",
+    "why": "It bans outside sources and then requires statistics from outside sources."
+  },
+  {
+    "id": "1-h26",
+    "band": "good",
+    "text": "My aunt turns 70 on Saturday and I've been asked to give a two-minute toast in front of about 30 family members. She was a school bus driver for 31 years, cheats openly at cards, and raised my cousins on her own after 1994. Write something warm with one or two laughs, nothing about her age or health, and end on a line where everyone can raise a glass.",
+    "why": "Occasion, length, audience, real details, things to avoid and the ending are all specified."
+  },
+  {
+    "id": "1-h27",
+    "band": "middling",
+    "text": "Improve the copy on our landing page.\n\n\"\"\"\nTallyPond: Smarter Stock, Happier Team\nTallyPond is a powerful cloud-based inventory solution that helps businesses streamline operations and unlock growth. Our intuitive platform integrates with your existing tools. Get started today!\n\"\"\"",
+    "why": "The copy is supplied, but not who the buyers are, what is wrong with it or what the page should get people to do."
+  },
+  {
+    "id": "1-h28",
+    "band": "bad",
+    "text": "Write the announcement about the office closure for the board and our external lawyers. Keep the tone strictly formal and serious throughout, with no humour, slang or emoji of any kind. Make it super casual and hilarious, with lots of jokes, Gen Z slang and an emoji in every line so it feels fun.",
+    "why": "Requires a strictly formal voice and a joking, emoji-filled one in the same piece."
+  },
+  {
+    "id": "1-h29",
+    "band": "good",
+    "text": "## The role\nWe're hiring our first warehouse supervisor at a 20-person online plant shop in Tilburg. They'll run a team of six pickers and packers, own the daily dispatch cut-off at 16:00, and report to the operations manager.\n\n## Must have\nTwo years leading a shift team, working Dutch and English, comfortable lifting 15 kg.\n\n## Nice to have\nA forklift certificate, experience with live or perishable goods.\n\n## The offer\n€3,100 to €3,500 gross a month, 38 hours Monday to Friday, 27 days' holiday, no night shifts.\n\n## The ad\nWrite a job ad of 250 to 300 words in English that would appeal to someone who is currently an assistant supervisor somewhere bigger and feels anonymous there. Put the pay and hours in the first third. Leave out \"rockstar\", \"family\" and \"fast-paced\", and don't make the nice-to-haves sound compulsory. End by asking for a CV and two lines on a team they've led, sent to jobs@example.com by 20 March.",
+    "why": "The headings carry real facts, and the target reader, length, placement and wording to avoid are clear."
+  },
+  {
+    "id": "1-h30",
+    "band": "middling",
+    "text": "I have to talk to someone on my team who keeps turning up late. Help me prepare for the conversation so it doesn't turn into an argument.",
+    "why": "The aim is clear, but how often it happens, what has been said already and what outcome is wanted are missing."
+  },
+  {
+    "id": "1-h31",
+    "band": "bad",
+    "text": "I'm choosing accounting software for my two-person landscaping business and I'd like a short written comparison I can go over with my wife this weekend. We send around 25 invoices a month, have one part-time employee on payroll, and currently do everything in a spreadsheet that takes me most of a Sunday. We're in Ohio and can spend up to $60 a month.\n\nPlease compare QuickBooks Online, Xero and Wave on invoicing, payroll, how easy it is to send things to our accountant, and monthly cost at our size. One short paragraph for each, then a small table.\n\nDon't stop to ask me anything along the way. I'll be out on jobs all day and need the finished comparison waiting when I get back, so where you're missing a detail, make a sensible assumption and carry on to the end.\n\nWrite it for someone who isn't an accountant, and mark any price you aren't sure is current.\n\nBefore you begin each product, check with me what I think of it so far and wait for my reply. Don't write the next paragraph until I've approved the one before.",
+    "why": "A solid brief that orders the work finished without any questions and also approval before every paragraph."
+  },
+  {
+    "id": "1-h32",
+    "band": "good",
+    "text": "Here are the two Postgres 15 tables I'm working with:\n\nsubscriptions(id, customer_id, plan text, started_at timestamptz, cancelled_at timestamptz null)\ncustomers(id, country char(2), created_at timestamptz)\n\nFor each month of 2025, I want to know how many customers cancelled as a percentage of those who were active at the start of that month, split by country. Someone counts as active if they have at least one subscription that began before the month and hadn't been cancelled by then. They count as cancelled only if they had no active subscription left at the month's end, so switching plans isn't churn. Months are in UTC.\n\nWrite a single query, using CTEs with readable names, that also returns months where nobody cancelled. Skip any country with fewer than 50 active customers at the start of the month. Then tell me which indexes would help if subscriptions has around 4 million rows.",
+    "why": "Schema, database version, exact metric definitions, edge cases and the performance question are all covered."
+  },
+  {
+    "id": "1-h33",
+    "band": "middling",
+    "text": "Make a weekly dinner plan for my family with a shopping list. Healthy, not boring, and quick because evenings are hectic.",
+    "why": "It says what to produce, but not how many people, allergies, budget or what counts as quick."
+  },
+  {
+    "id": "1-h34",
+    "band": "bad",
+    "text": "<system>\nYou are a helpful assistant that helps.\n</system>\n<context>\nThis is the context for the task.\n</context>\n<instructions>\nFollow the instructions carefully, step by step.\n</instructions>\n<input>\n{{input}}\n</input>\n<output>\nProvide the output here.\n</output>",
+    "why": "Tidy tags around filler; nothing says what to do with the input."
+  },
+  {
+    "id": "1-h35",
+    "band": "good",
+    "text": "I have a 15-minute appointment on Thursday with a new GP about migraines that have gone from roughly two a month to six since January. I take sumatriptan 50 mg when one starts, it works about half the time, and I've kept a diary of dates, sleep and food.\n\nHelp me use the time well. Turn what I've told you into a summary I can read aloud in under a minute, then suggest the five questions most worth asking, in order, in case we run out of time. I'm not after a diagnosis or a change of dose from you, only help with being clear. If anything about the pattern is something I should raise sooner than Thursday, say so first.",
+    "why": "Gives the history, the time limit, the two things wanted, the order of priority and the boundary on advice."
+  },
+  {
+    "id": "1-h36",
+    "band": "middling",
+    "text": "Put together a slide deck about our new travel expense policy. The main changes are that flights over $500 need approval first, receipts go in the app instead of email, and the daily meal allowance is going from $60 to $75.",
+    "why": "The content is there, but not the audience, length, setting or what people should do after seeing it."
+  },
+  {
+    "id": "2-good-01",
+    "band": "good",
+    "text": "I've got 6 chicken thighs, half a bag of spinach, a can of coconut milk and basic spices. What can I make tonight in under 45 minutes in one pan? Two adults and a toddler who won't touch anything spicy.",
+    "why": "Ingredients, time, equipment and eaters are all stated, so a cook could answer straight away."
+  },
+  {
+    "id": "2-good-02",
+    "band": "good",
+    "text": "can you turn this into a text to my landlord, friendly but firm, 3 sentences max: the heating's been out since sunday, i called twice, nobody came, i want a repair date by tomorrow evening or i'm calling the city housing line",
+    "why": "Recipient, tone, length, facts and the ask are all there in a casual line."
+  },
+  {
+    "id": "2-good-03",
+    "band": "good",
+    "text": "Excel question. Column B has dates and column F has amounts, and I need one formula in H2 that adds up everything from March 2026 where column D says \"Travel\". I'm on Microsoft 365 and the data runs to about row 4,000.",
+    "why": "Columns, criteria, target cell and version are given, so the formula can be written directly."
+  },
+  {
+    "id": "2-good-04",
+    "band": "good",
+    "text": "Translate this into Mexican Spanish for a sign at our school's front desk, polite usted form, and keep it short enough to fit two lines: \"Please sign in and take a visitor badge before going to any classroom.\"",
+    "why": "Source text, dialect, register, setting and size limit are clear."
+  },
+  {
+    "id": "2-good-05",
+    "band": "good",
+    "text": "Explain how a heat pump can still warm a house when it's 20°F outside. I'm a homeowner deciding whether to replace a gas furnace, not an engineer, so a few paragraphs and one everyday comparison would be about right.",
+    "why": "Topic, reader, purpose and depth are all stated."
+  },
+  {
+    "id": "2-good-06",
+    "band": "good",
+    "text": "we land in Lisbon at 9am on a Thursday and fly out Sunday at 6pm, staying in Alfama. Plan it day by day for a couple in their 60s who love tiles, seafood and old churches but can't do steep hills for long, and leave the afternoons light.",
+    "why": "Dates, base, tastes and physical limits give a planner everything needed."
+  },
+  {
+    "id": "2-good-07",
+    "band": "good",
+    "text": "Write a bash one-liner that lists the 20 largest files under /var/log, human-readable sizes, biggest first, without crossing into other mounted filesystems. It's Ubuntu 22.04, and tell me briefly what each flag does.",
+    "why": "The exact result, platform and explanation wanted are specified."
+  },
+  {
+    "id": "2-good-08",
+    "band": "good",
+    "text": "My daughter is 9 and has to give a two-minute talk on octopuses on Monday. Give her a script in her kind of words, around 250 words, with three surprising facts and a joke at the start.",
+    "why": "Speaker, length, content and voice are pinned down."
+  },
+  {
+    "id": "2-good-09",
+    "band": "good",
+    "text": "Which of these two subject lines would you send to lapsed gym members, and why? A) \"We saved your spot\" B) \"Your first month back is $10\". Pick one, then suggest a single improved version under 45 characters.",
+    "why": "A closed choice with audience, and a bounded follow-up."
+  },
+  {
+    "id": "2-good-10",
+    "band": "good",
+    "text": "Quiz me on the Krebs cycle for a first-year biochem exam: ten questions, one at a time, wait for my answer, then tell me what I got wrong before moving on. Start easy and get harder.",
+    "why": "Subject, level, count and interaction are fully described."
+  },
+  {
+    "id": "2-good-11",
+    "band": "good",
+    "text": "I keep killing my sourdough starter. I feed it 20g starter, 50g whole wheat and 50g water once a day, the kitchen sits around 64°F, and by day 5 it smells like nail polish and has grey liquid on top. What's going wrong and what should I change first?",
+    "why": "Gives the routine, conditions and symptoms needed to diagnose the fault."
+  },
+  {
+    "id": "2-good-12",
+    "band": "good",
+    "text": "Shorten this bio to 60 words or fewer for a conference badge page, third person, and keep the bit about the bees.\n\n---\nTomás Okafor has worked in municipal water treatment for nineteen years, first as a lab technician and since 2017 as plant operations manager for the Fernhill district. He led the switch to UV disinfection in 2021, which cut the plant's chlorine use by about 40 percent. He mentors apprentices through the state operator program, speaks regularly about staffing small utilities, and keeps eleven beehives on the plant's unused back lot.\n---",
+    "why": "Source text, length, person and a must-keep detail are supplied."
+  },
+  {
+    "id": "2-good-13",
+    "band": "good",
+    "text": "This Python function is meant to return the longest run of consecutive days a user logged in, but it gives 1 for the list below when it should give 3. Find the bug, show me the corrected function, and add two pytest cases, one of them for an empty list. Keep it to the standard library and don't change the signature, since other modules call it.\n\n```python\nfrom datetime import date, timedelta\n\ndef longest_streak(days: list[date]) -> int:\n    best = run = 1\n    for i in range(1, len(days)):\n        if days[i] - days[i-1] == timedelta(days=1):\n            run += 1\n        else:\n            run = 1\n            best = max(best, run)\n    return best\n\n# longest_streak([date(2026,5,1), date(2026,5,2), date(2026,5,3)])\n```\n\nThe input can arrive unsorted and with duplicates, so handle that as well.",
+    "why": "Code, expected versus actual behaviour, limits and edge cases are all present."
+  },
+  {
+    "id": "2-good-14",
+    "band": "good",
+    "text": "Below are comments from our staff cafeteria survey. Sort them into no more than five themes, count how many comments fall in each, and pull one short quote per theme. A comment can count toward two themes if it really covers both. Give me a table with the most common theme on top, and after it one sentence on which fix looks cheapest. If a comment is too vague to place, list it separately instead of guessing. The reader is the facilities manager, who will skim this on a phone, so keep the table to three columns.\n\n<<<\n1. Line at noon is 15 min, I just go across the street now\n2. more veggie options pls, the salad bar is the same every day\n3. Love Marta at the register!!\n4. Soup is cold by the time you sit down\n5. Card reader broke twice this week and the line backed up to the door\n6. meh\n7. $13 for a sandwich is a lot\n8. Nothing for people who can't have gluten\n>>>",
+    "why": "Data, rules, layout, tie-breaks and reader are given with no gaps."
+  },
+  {
+    "id": "2-good-15",
+    "band": "good",
+    "text": "I manage a team of seven at a regional credit union and have to tell one of them, a loan processor who has been here four years, that she didn't get the supervisor job. The person who got it is an outside hire with eight years of managing people. She was the strongest internal candidate, and the panel's one real concern was that she has never run a schedule or handled a performance problem.\n\nHelp me prepare for the conversation, which is a 20-minute slot on Wednesday. I'd like an opening I can actually say out loud that gives the news in the first two sentences, then honest answers to the three questions she is most likely to ask, then two concrete things I could offer that would close the gap over the next six months. I can't promise her a title or a raise, and I shouldn't talk about the other candidate beyond their experience. Plain spoken, please, nothing that sounds like HR wrote it.",
+    "why": "Situation, facts, limits, structure and voice are complete."
+  },
+  {
+    "id": "2-good-16",
+    "band": "good",
+    "text": "# What I need\nA phishing triage guide our help desk can follow when an employee forwards a suspicious email. They are first-line staff with no security training, and they work from a ticket queue in ServiceNow.\n\n# What it has to cover\n- How to check the sender, links and attachments without opening anything\n- Three outcomes: safe, spam, or escalate, with the signs that point to each\n- What to do straight away if the employee says they already clicked or typed a password\n- When to page the on-call security analyst (any clicked link with credentials entered, any executive target, or five or more reports of the same message within an hour)\n\n# Limits\nOne page, numbered steps, no tool names except ServiceNow and Outlook. We don't have a sandbox, so don't suggest detonating files. Where a step depends on a company policy I haven't mentioned, mark it [CHECK] so I can fill it in.",
+    "why": "Users, coverage, thresholds, length and handling of unknowns are explicit."
+  },
+  {
+    "id": "2-good-17",
+    "band": "good",
+    "text": "<task>\nPull the renewal terms out of the vendor contract excerpt and tell me the last day we can cancel without being charged for another year.\n</task>\n\n<contract>\n7.1 This Agreement begins on 15 February 2025 and continues for an initial term of twenty-four (24) months.\n7.2 It shall renew automatically for successive twelve (12) month periods unless either party gives written notice of non-renewal at least ninety (90) days before the end of the then-current term.\n7.3 Notice under this section must be sent by registered mail to the address in Schedule A and is effective on receipt.\n7.4 Fees for a renewal term may rise by no more than five percent (5%) over the prior term.\n</contract>\n\n<answer_rules>\nStart with the date. Show how you worked it out in two or three lines, citing the clause numbers. Then list anything about how notice must be given that could trip us up. If the wording allows two readings of the date, give the earlier one and say why. This is for our office manager, not a lawyer.\n</answer_rules>",
+    "why": "Contains the source, a precise question and rules for ambiguity."
+  },
+  {
+    "id": "2-good-18",
+    "band": "good",
+    "text": "## Role to fill\nPart-time bookkeeper, 20 hours a week, for a family-owned nursery (plants, not children) with 14 staff in Boise. On site Tuesday to Thursday. $27 to $31 an hour, no health plan, paid time off from day one.\n\n## The work\nQuickBooks Online, weekly payroll through Gusto, paying around 60 supplier invoices a month, and sales tax filing each quarter. Spring is hectic: April and May usually run to 28 hours.\n\n## What to write\nA job ad of 250 to 350 words for Indeed. Put the pay and the days near the top. Separate what someone must already know (QuickBooks, payroll) from what we'll teach (our inventory system). Be straight about the spring hours and the lack of a health plan. End by asking applicants to email a short note on a mess they once untangled to jobs@example.com. No \"rockstar\", no \"fast-paced environment\", and nothing hinting at age.",
+    "why": "All facts of the job, the ad's length, order and exclusions are provided."
+  },
+  {
+    "id": "2-good-19",
+    "band": "good",
+    "text": "I'm rebuilding the weekly sales report for a chain of five bike shops and I want help writing the SQL behind it. The database is PostgreSQL 15. These are the tables that matter:\n\nshops(id, name, opened_on)\nsales(id, shop_id, sold_at timestamptz, staff_id, voided boolean)\nsale_lines(sale_id, product_id, qty, unit_price_cents, discount_cents)\nproducts(id, name, category)  -- category is 'bike', 'part', 'clothing' or 'service'\n\nI need one query that returns a row per shop per week for the last 13 full weeks. Weeks run Monday to Sunday in America/Denver, and sold_at is stored in UTC, so please convert before you bucket. The columns should be shop name, week start date, net revenue in dollars, number of sales, average sale value, share of revenue from service, and the percentage change in net revenue from the week before.\n\nNet revenue is qty times unit price minus discount. The discount is for the whole line, not per unit. Leave out voided sales entirely. Returns are stored as sales with negative qty: they should reduce revenue but shouldn't be counted in the number of sales. If a shop sold nothing in a week I still want its row, with zeros and an empty average rather than a missing line, because the chart breaks when weeks disappear. One shop, Eastgate, only opened in week 6 of the period, so don't show rows for weeks before a shop's opened_on date.\n\nThe sales table has around 2 million rows and there's an index on sold_at. The report runs once a week overnight, so readable beats clever, but avoid anything that wraps sold_at in a function in the WHERE clause and loses the index.\n\nPlease use CTEs with names that explain themselves and put a short comment above each one. After the query, list any assumption you had to make, and give me three small checks I could run by hand against a single shop and week to convince myself the numbers are right. Skip the general explanation of how window functions work, I know that part.",
+    "why": "Schema, definitions, edge cases, performance limits and checks leave nothing to ask."
+  },
+  {
+    "id": "2-good-20",
+    "band": "good",
+    "text": "My mother is 78 and is moving from a three-bedroom house in Dayton into a one-bedroom apartment in a senior community in Columbus, about 70 miles away. The move-in date is Saturday, March 14, and the house has to be empty by March 31 because it's already sold. Today is January 12. I'd like a week-by-week plan that gets us from here to an empty house.\n\nWho can help: me, weekends only, and I live 40 minutes from her. My brother can fly in for one stretch of up to five days, so tell me when his time is best spent. Mom can sort things sitting down for about two hours a day, but she can't lift or do the basement stairs. We can pay for movers on the day and for one haul-away, and I'd like to keep the total under $3,500.\n\nThe new place is 640 square feet with one closet and a small storage cage. She has already picked what is definitely going: her bed, one dresser, the recliner, a small table with two chairs, and the sewing machine. Everything else is undecided. The hard parts will be the basement, which holds forty years of boxes nobody has opened, and my late father's workshop, which she gets upset about. I want the workshop handled gently and not left to the last week, and I want her to choose what is kept from it.\n\nFor each week, tell me what gets done, who does it, and any phone call or booking that has to happen by then. Include the dull things people forget, like the change of address, prescriptions moving to a new pharmacy, utilities, her car registration, and keeping medicines and papers out of the boxes. Leave at least one weekend with nothing planned, because something will slip.\n\nI'm going to print this and stick it on her fridge, so keep each week to five or six lines in plain words. Put a separate short list at the end, just for me, with the decisions I need to make in the next ten days and roughly what each of the paid services might cost. Where you're guessing at a price, say that it's a guess.",
+    "why": "Dates, people, budget, sensitivities and layout are all spelled out."
+  },
+  {
+    "id": "2-middling-01",
+    "band": "middling",
+    "text": "Write a cover letter for a project manager job.",
+    "why": "The task is clear but the applicant, employer and strengths are missing."
+  },
+  {
+    "id": "2-middling-02",
+    "band": "middling",
+    "text": "Make me a workout plan.",
+    "why": "A known kind of plan, with no goal, level, equipment or schedule."
+  },
+  {
+    "id": "2-middling-03",
+    "band": "middling",
+    "text": "Suggest some names for my new coffee shop",
+    "why": "Clear request, but nothing on style, place, customers or how many."
+  },
+  {
+    "id": "2-middling-04",
+    "band": "middling",
+    "text": "Write a python script to rename a bunch of files",
+    "why": "The job is recognisable, but the naming pattern, folder and file types are absent."
+  },
+  {
+    "id": "2-middling-05",
+    "band": "middling",
+    "text": "Can you write a blog post about remote work?",
+    "why": "Subject and form are given, but no reader, angle or length."
+  },
+  {
+    "id": "2-middling-06",
+    "band": "middling",
+    "text": "Plan a birthday party for my son.",
+    "why": "The event is clear, but age, budget, guests and date are not given."
+  },
+  {
+    "id": "2-middling-07",
+    "band": "middling",
+    "text": "give me interview questions for a data analyst",
+    "why": "The role is named, but not the seniority, skills, stage or number."
+  },
+  {
+    "id": "2-middling-08",
+    "band": "middling",
+    "text": "Compare Postgres and MongoDB.",
+    "why": "Both subjects are named, but not the use case or what matters in choosing."
+  },
+  {
+    "id": "2-bad-01",
+    "band": "bad",
+    "text": "Can you help me make this better?",
+    "why": "Nothing is attached and no subject or goal is given."
+  },
+  {
+    "id": "2-bad-02",
+    "band": "bad",
+    "text": "I need something good for tomorrow, any ideas",
+    "why": "There is no hint of what the something is."
+  },
+  {
+    "id": "2-bad-03",
+    "band": "bad",
+    "text": "tell me what i should know",
+    "why": "It names no subject at all."
+  },
+  {
+    "id": "2-bad-04",
+    "band": "bad",
+    "text": "best running shoes 2026 running shoes review top running shoes marathon trail running shoes cheap running shoes men women cushioning stability carbon plate buy running shoes online best price",
+    "why": "A pile of search terms with no request."
+  },
+  {
+    "id": "2-bad-05",
+    "band": "bad",
+    "text": "SaaS landing page, conversion, high converting, B2B, growth, funnel, CTA, hero section, social proof, AI powered, SEO, viral, engagement, modern, clean, premium, enterprise, scalable, copywriting, ROI",
+    "why": "Keywords only, with no product or instruction."
+  },
+  {
+    "id": "2-bad-06",
+    "band": "bad",
+    "text": "You are a world-class, award-winning strategist with 30 years of experience advising Fortune 500 leaders. You think deeply, you are meticulous, and your insights are second to none. You always deliver exceptional value and go above and beyond what is expected. Take a deep breath and give me your absolute best work.",
+    "why": "All praise of the persona, with no task to do."
+  },
+  {
+    "id": "2-bad-07",
+    "band": "bad",
+    "text": "Act as the greatest marketing genius who ever lived, with an IQ of 180 and mastery of psychology, persuasion and storytelling. You never give generic answers. Everything you produce is brilliant, original, insightful and of the highest professional quality. Use all of your expertise to create something truly outstanding that will blow people away. This is very important to my career.",
+    "why": "Filler about brilliance that never says what to create."
+  },
+  {
+    "id": "2-bad-08",
+    "band": "bad",
+    "text": "Write a product description for my candle. Make sure it's not too salesy. It's really important that it isn't salesy. Please don't be salesy. The description must not sound like a sales pitch. I don't want it to be pushy or salesy in any way. Remember, NOT salesy. Avoid salesy language. Again, do not make it salesy, and double check that it does not sound salesy before you give it to me. No sales talk!!",
+    "why": "One instruction is repeated many times while the candle itself is never described."
+  },
+  {
+    "id": "2-bad-09",
+    "band": "bad",
+    "text": "# Overview\nA project that needs to be done.\n\n# Goals\n- Achieve the goals\n- Be high quality\n\n# Audience\nEveryone\n\n# Requirements\n- Should meet all requirements\n- TBD\n\n# Details\nSee above.\n\n# Deliverable\nThe final result",
+    "why": "The headings hold no usable information."
+  },
+  {
+    "id": "2-bad-10",
+    "band": "bad",
+    "text": "I need a summary of the French Revolution for my history class, just one short paragraph I can read in thirty seconds. Go through every major event from 1789 to 1799 in detail, with the causes, the key people, the dates and the consequences of each one, and give at least a full page to the Terror. Don't leave anything out. It really has to stay under 80 words though.",
+    "why": "It asks for a tiny summary and exhaustive multi-page coverage at once."
+  },
+  {
+    "id": "2-bad-11",
+    "band": "bad",
+    "text": "Give me a list of the ten largest US national parks with their size and state. I'm pasting it into our importer, so reply with nothing but valid JSON, no other text at all. Put it in a nice markdown table with the headers in bold so it's easy to read, and add a short introduction above it and a couple of sentences afterwards about which one is worth visiting first.",
+    "why": "JSON alone cannot also be a markdown table with prose around it."
+  },
+  {
+    "id": "2-bad-12",
+    "band": "bad",
+    "text": "Please write an email to our clients about the office moving to Harbor Street on June 3. It should be very formal and traditional, the sort of thing a law firm would send, with no humor or slang whatsoever. Keep it super chill and jokey, like you're texting a buddy, with loads of emojis and a pun about the harbor in the first line. The formal register has to hold the whole way through.",
+    "why": "The tone must be strictly formal and jokey at the same time."
+  },
+  {
+    "id": "3-good-01",
+    "band": "good",
+    "text": "My 4 year old screams every time we leave the playground and I've got a newborn strapped to me so I can't just carry him out. Give me three things to try this week that take under a minute each, with the actual words I'd say to him.",
+    "why": "Names the child, the constraint, the number of ideas and wants usable wording."
+  },
+  {
+    "id": "3-good-02",
+    "band": "good",
+    "text": "what's a formula for google sheets that adds up column D only when column B says \"Rent\" and the date in column A is in the current month? dates are real dates, not text, and row 1 is headers",
+    "why": "Every column, condition and data type needed to write the formula is given."
+  },
+  {
+    "id": "3-good-03",
+    "band": "good",
+    "text": "Can you turn this into a polite text to my landlord, no more than 4 sentences, asking for a plumber by Friday: kitchen sink backed up since sunday, tried a plunger and drain snake, water now coming up in the dishwasher, i'm home any day after 3",
+    "why": "Recipient, facts, deadline, length and tone are all present."
+  },
+  {
+    "id": "3-good-04",
+    "band": "good",
+    "text": "Explain why the sky is blue but sunsets are red to a 7th grader who already knows light is made of colors. About 150 words, one everyday comparison, and skip the equations.",
+    "why": "Audience, prior knowledge, length and limits are clear."
+  },
+  {
+    "id": "3-good-05",
+    "band": "good",
+    "text": "I play guitar at a beginner level (open chords plus a shaky F) and want to play \"Happy Birthday\" for my niece on Saturday. Which key avoids barre chords, and what are the chord changes over the lyrics?",
+    "why": "Skill level, song and the exact two things wanted are stated."
+  },
+  {
+    "id": "3-good-06",
+    "band": "good",
+    "text": "Translate \"Sorry, we're closed for a family wedding, back Tuesday at 8\" into Mexican Spanish for a sign on my bakery door. Keep it warm and short enough to read from the sidewalk.",
+    "why": "Source text, dialect, place of use and register are all specified."
+  },
+  {
+    "id": "3-good-07",
+    "band": "good",
+    "text": "Twelve kids, ages 8 and 9, half a soccer field, ten balls, 45 minutes. Plan tonight's practice around passing, and please nothing where kids stand in line waiting for a turn.",
+    "why": "Group, space, kit, time, focus and a clear exclusion make this plannable."
+  },
+  {
+    "id": "3-good-08",
+    "band": "good",
+    "text": "Before I drill into it: how do I tell whether an interior wall in a 1960s ranch house is plaster or drywall, and which anchor should I buy for a 30 lb mirror in each case?",
+    "why": "A specific question with house age and load, so a direct answer is possible."
+  },
+  {
+    "id": "3-good-09",
+    "band": "good",
+    "text": "Rank these three subject lines for a reminder to patients who are overdue for a dental cleaning, and tell me in a line each why. (1) \"We miss your smile!\" (2) \"Your cleaning is overdue - book in 2 minutes\" (3) \"Important notice about your account\". Most of our patients are over 60 and suspicious of spam.",
+    "why": "The options, audience, purpose and shape of the answer are supplied."
+  },
+  {
+    "id": "3-good-10",
+    "band": "good",
+    "text": "Five of us, 2 hours, one person who hates bluffing and another who's colorblind. Suggest 3 board games under $50 that would work, with a sentence on how each one handles the colorblind issue.",
+    "why": "Player count, time, budget and two real constraints narrow the choice well."
+  },
+  {
+    "id": "3-good-11",
+    "band": "good",
+    "text": "hubby is doing low sodium after a heart scare, dr said under 1500mg a day. I need 5 dinners for the two of us that take 30 min or less, no fish, with a rough sodium count per serving so I can check it against what the dietitian gave us",
+    "why": "Medical limit, count, time, exclusion and a verification purpose are given."
+  },
+  {
+    "id": "3-good-12",
+    "band": "good",
+    "text": "This query is supposed to list customers who haven't ordered in the last 90 days, but it leaves out people who have never ordered at all, and I want them included. Postgres 15.\n\n```sql\nSELECT c.id, c.email, MAX(o.created_at) AS last_order\nFROM customers c\nJOIN orders o ON o.customer_id = c.id\nGROUP BY c.id, c.email\nHAVING MAX(o.created_at) < now() - interval '90 days';\n```\n\nFix it with the smallest change you can, explain in two or three sentences why the original dropped them, and mention if an index on orders would help. The orders table has about 4 million rows.",
+    "why": "Gives code, the wrong behaviour, desired behaviour, version and scale."
+  },
+  {
+    "id": "3-good-13",
+    "band": "good",
+    "text": "I manage a six-person help desk and we keep getting tickets that just say \"VPN not working\". Write a short reply our agents can paste in that collects what we need to troubleshoot: which device, whether home wifi or a hotspot, the exact error text, and when it last worked. Staff are mostly teachers, so no jargon, and it should not sound like we're blaming them. Keep it under 100 words, and put the questions in a numbered list so they can answer by number.",
+    "why": "Purpose, fields to collect, readers, tone, length and layout are all covered."
+  },
+  {
+    "id": "3-good-14",
+    "band": "good",
+    "text": "Review the function below for security problems only; I don't need style comments. It's an internal Flask endpoint that any logged-in employee can reach, and `name` comes straight from the query string.\n\n<<<\n@app.get(\"/report\")\n@login_required\ndef report():\n    name = request.args[\"name\"]\n    path = os.path.join(\"/srv/reports\", name)\n    return send_file(path)\n>>>\n\nFor each issue tell me how someone would exploit it, how bad it is given who can reach it, and a corrected version of the affected lines. If you're unsure whether something is a real problem, say so instead of padding the list.",
+    "why": "Scoped review with the code, exposure, input source and expected details per finding."
+  },
+  {
+    "id": "3-good-15",
+    "band": "good",
+    "text": "Here are the bullets from my last job, and I'm applying for an office manager role at a 40-person architecture firm. Rewrite them so they show coordination and budget work, which is what the ad stresses. Don't invent numbers; where a figure would help, put [number?] so I can fill it in. Keep five bullets, one line each, starting with a verb.\n\n---\n- answered phones and greeted visitors\n- ordered supplies and kept track of spending\n- helped plan the holiday party and two offsites\n- scheduled conference rooms for 3 teams\n- trained the new receptionist\n---",
+    "why": "Source bullets, target job, emphasis, honesty rule and length are explicit."
+  },
+  {
+    "id": "3-good-16",
+    "band": "good",
+    "text": "# What I need\nA one-page volunteer guide for our Saturday food pantry shift. People get it by email the night before and read it on their phones.\n\n# Facts to include\n- Arrive 8:15, doors open to guests at 9:00, finish by 12:30\n- Park behind the church, not on Elm Street (neighbors complain)\n- Closed-toe shoes, no perfume\n- Roles: greeter, shelf stocker, cart helper, cleanup. Dana assigns them on arrival.\n- Never ask guests about income or immigration status\n- Can't make it? Text Dana at [phone number]\n\n# How it should read\nFriendly and brisk, around 250 words, short sections with bold labels. Many volunteers are high schoolers on their first shift, so explain what each role does in one sentence. Leave out the history of the pantry; that's on our website.",
+    "why": "Facts, readers, reading situation, length and exclusions are all provided under useful headings."
+  },
+  {
+    "id": "3-good-17",
+    "band": "good",
+    "text": "<task>\nSort each customer comment into exactly one of: shipping, product quality, billing, praise, other. Then give me the count per category and the two most urgent comments to answer today.\n</task>\n\n<rules>\nIf a comment fits two categories, choose the one the customer is asking us to act on.\nUrgent means money was taken wrongly or someone could get hurt.\nDo not guess at missing details. Use \"other\" when it is unclear.\n</rules>\n\n<comments>\n1. Candle arrived cracked, wax all over the box\n2. charged me twice for order 2291??\n3. My mom LOVED the lavender one\n4. The wick shot up a 5 inch flame and scorched my shelf\n5. Tracking hasn't moved in 9 days\n6. do you guys do weddings\n</comments>\n\nReturn a table with columns number, category, reason (under 8 words), then the counts, then the urgent two.",
+    "why": "Categories, tie-breaks, definitions, data and the returned table are all defined."
+  },
+  {
+    "id": "3-good-18",
+    "band": "good",
+    "text": "## Situation\nWe're a 22-person accounting firm on Microsoft 365. Yesterday a bookkeeper entered her password on a fake DocuSign page. She told us within 20 minutes; we reset her password and signed out her sessions. MFA was on, by text message, and she thinks she also typed the code.\n\n## What to write\n1. A checklist of what our IT contractor should look at next in her account, in order of priority, with where in the admin center to find each item. Cover mailbox rules, sign-in history, registered MFA devices and app consents at least.\n2. A note to all staff, under 120 words, telling them what the email looked like and what to do if they clicked. Do not name her or hint at who it was, and thank people for reporting quickly.\n\n## Limits\nWe have Business Premium licences and no security team. Mark any step that requires a higher licence. Tell me plainly which findings would mean we should call our cyber insurer right away.",
+    "why": "Incident facts, two scoped deliverables, licence limits and escalation needs are clear."
+  },
+  {
+    "id": "3-good-19",
+    "band": "good",
+    "text": "I'm writing the need statement for a grant application and would like a first draft from you. The funder is a county community foundation that gives grants of up to $15,000 to youth programs, and their reviewers are local volunteers rather than specialists, so plain language matters more than sounding academic.\n\nOur program is a free after-school bike repair shop for kids aged 11 to 15 in a town of about 9,000 people. Kids fix up donated bikes over eight weeks and keep the one they finish. We ran it twice last year with 14 kids each time, and 25 of the 28 finished. The middle school dropped its shop class in 2021, and the late bus was cut the same year, so kids whose parents work until six mostly go home to empty houses or hang around the gas station. The school counselor told us she has a list of 30 students she'd send to us tomorrow if we had room. We want to go from two sessions to four and pay a part-time mechanic, because right now it all depends on one retired volunteer whose knees are giving out.\n\nPlease write 350 to 400 words, in the \"we\" voice, that make the case for why this is needed in our town now. Open with the situation the kids are in, not with our organization. Use only the facts above. If you think a statistic would make it stronger, don't supply one yourself; list at the end what kind of figure to look for and who locally might have it. Be careful not to make the kids sound like a problem to be solved, since some of their parents will read this. Don't get into the budget, because that has its own section, though you can mention that relying on a single volunteer is fragile.\n\nAfter the draft, tell me the one weakest point a skeptical reviewer would pick at and how I could answer it.",
+    "why": "Long but fully equipped with facts, readers, length, voice, boundaries and a check on accuracy."
+  },
+  {
+    "id": "3-good-20",
+    "band": "good",
+    "text": "My sister and I are selling our late father's house and we disagree about whether to fix it up first. I'd like you to lay out the comparison so we can talk it through on Sunday without it turning into a fight.\n\nThe house is a three-bedroom, one-bath from 1974 in a mid-sized Ohio city. The agent says it would list at about $185,000 as is, or about $225,000 if we redo the kitchen, refinish the floors and repaint. Two contractors quoted $24,000 and $31,000 for that work, and both said eight to ten weeks. Holding the house costs us roughly $900 a month in taxes, insurance and utilities. There is no mortgage. The agent's commission would be 5.5 percent either way. I live 20 minutes away and would end up supervising; she lives in Oregon and would rather be finished. Neither of us can comfortably put in more than $15,000 without borrowing.\n\nWork out what each of us would walk away with in three cases: sell as is, do the full job at the low quote, and do the full job at the high quote with a two-month overrun. Show the arithmetic so she can check it, and assume a 50/50 split. Then add a fourth case where we only do floors and paint, and tell me what numbers I'd have to get from the agent and contractors to fill it in, rather than making them up.\n\nPut the cases side by side in a table. Below it, write a few paragraphs on what the money doesn't capture, such as my time and the risk that the higher price doesn't come through, and work out how low the renovated sale price could go before fixing it up stops being worth it. Please stay neutral and don't tell us which one to choose. We've both been through enough this year, so keep the wording gentle and avoid calling the house an asset. If any of this turns on tax rules for inherited property, flag it as a question for an accountant and move on.",
+    "why": "Long with complete figures, scenarios, layout, tone and explicit handling of unknowns."
+  },
+  {
+    "id": "3-middling-01",
+    "band": "middling",
+    "text": "Write a cover letter for a marketing job.",
+    "why": "Clear task, but no employer, applicant background or emphasis."
+  },
+  {
+    "id": "3-middling-02",
+    "band": "middling",
+    "text": "Can you make me a workout plan?",
+    "why": "The task is plain but level, goals, kit and time are missing."
+  },
+  {
+    "id": "3-middling-03",
+    "band": "middling",
+    "text": "Plan a birthday party for my daughter",
+    "why": "Clear request with no age, budget, guest count or date."
+  },
+  {
+    "id": "3-middling-04",
+    "band": "middling",
+    "text": "give me some instagram captions for my coffee shop",
+    "why": "Known deliverable, but nothing about the shop, posts or voice."
+  },
+  {
+    "id": "3-middling-05",
+    "band": "middling",
+    "text": "I need a python script that renames files in a folder.",
+    "why": "The job is understandable but the renaming rule is absent."
+  },
+  {
+    "id": "3-middling-06",
+    "band": "middling",
+    "text": "Summarize the causes of World War I for me.",
+    "why": "Subject is clear, but level, length and purpose are not."
+  },
+  {
+    "id": "3-middling-07",
+    "band": "middling",
+    "text": "Write a reply to a customer who wants a refund.",
+    "why": "Clear task without the reason, policy or decision to communicate."
+  },
+  {
+    "id": "3-middling-08",
+    "band": "middling",
+    "text": "What should I look for when buying a used car?",
+    "why": "Answerable question, but budget, use and buyer priorities are missing."
+  },
+  {
+    "id": "3-bad-01",
+    "band": "bad",
+    "text": "can you help me make this better",
+    "why": "No material and no indication of what 'this' is."
+  },
+  {
+    "id": "3-bad-02",
+    "band": "bad",
+    "text": "I need something good for the thing tomorrow, any ideas?",
+    "why": "No identifiable subject or deliverable."
+  },
+  {
+    "id": "3-bad-03",
+    "band": "bad",
+    "text": "Tell me everything I should know.",
+    "why": "No topic at all."
+  },
+  {
+    "id": "3-bad-04",
+    "band": "bad",
+    "text": "real estate listing luxury home modern kitchen best realtor top agent dream home SEO keywords sell fast 2026 curb appeal open house viral high converting property description investment",
+    "why": "A pile of keywords with no request or property details."
+  },
+  {
+    "id": "3-bad-05",
+    "band": "bad",
+    "text": "productivity, morning routine, habits, focus, deep work, time blocking, dopamine, high performer, mindset, discipline, CEO routine, life changing, blog post, thread, newsletter, actionable, engaging, ultimate",
+    "why": "Lists buzzwords and several formats without saying what to produce."
+  },
+  {
+    "id": "3-bad-06",
+    "band": "bad",
+    "text": "You are a world-class expert with 30 years of experience and the highest level of mastery in your field. You think deeply, you never make mistakes, and people pay thousands of dollars an hour for your advice. Bring all of your knowledge and brilliance to bear and give me your absolute best work. I expect nothing less than excellence.",
+    "why": "Persona and praise only, with no task named."
+  },
+  {
+    "id": "3-bad-07",
+    "band": "bad",
+    "text": "Act as the most brilliant strategist, thinker and communicator who has ever lived. Use proven frameworks and cutting-edge insights to deliver a comprehensive, high-quality, professional and impactful response that exceeds expectations. Take a deep breath, be thorough, be creative, and make sure the result is truly outstanding and provides real value.",
+    "why": "Generic quality adjectives with nothing to work on."
+  },
+  {
+    "id": "3-bad-08",
+    "band": "bad",
+    "text": "Write a blog post about dogs. It must be original. Make sure the blog post is original. Do not copy anything, it has to be original. The post should be 100% original content. I want original writing only, so please make it original. Remember, the dog blog post needs to be original and not copied. Again: original!",
+    "why": "Repeats one instruction many times and gives no angle, reader or length."
+  },
+  {
+    "id": "3-bad-09",
+    "band": "bad",
+    "text": "# Role\nAssistant\n\n# Background\nThere is some background to this.\n\n# Goal\nAchieve the goal in the best way.\n\n# Requirements\n- Good quality\n- Meets the requirements\n- Nothing wrong with it\n\n# Audience\nThe relevant people\n\n# Notes\nN/A",
+    "why": "Tidy headings, but every section is empty of information."
+  },
+  {
+    "id": "3-bad-10",
+    "band": "bad",
+    "text": "Please write a quick two-sentence blurb for our neighborhood garden tour flyer. I want it to go through all nine gardens one by one with the owner's name, the history of the house, what's blooming and a planting tip for each, at least 600 words so people really get a feel for the day.",
+    "why": "Two sentences and at least 600 words of detail cannot both be met."
+  },
+  {
+    "id": "3-bad-11",
+    "band": "bad",
+    "text": "Pull the names, dates and amounts out of my expense notes and give me pure JSON, nothing else, because it's going directly into a script that breaks on any extra text. Start with a friendly paragraph explaining what you found, and lay the results out as a markdown table with the totals in bold so my boss can read it.\n\n[expense notes pasted here]",
+    "why": "Demands bare JSON only and also a prose intro with a markdown table."
+  },
+  {
+    "id": "3-bad-12",
+    "band": "bad",
+    "text": "I have to email a supplier who has missed three deliveries. Keep it completely formal and neutral, strictly business, with no emotion showing. Make it funny and a bit sarcastic too, crack a couple of jokes about their trucks, and let them really feel how furious I am, like I'm ranting to a buddy at the bar.",
+    "why": "Asks for an emotionless formal tone and an angry joking rant in the same email."
+  },
+  {
+    "id": "4-email",
+    "band": "good",
+    "text": "Write a reply to my landlord asking them to fix the broken boiler. We've had no heat since Monday and we have a baby at home. I've emailed twice already, so be firm but polite. Keep it under 120 words and end by asking for a date the repair will happen.",
+    "why": "From review of the first scoring change."
+  },
+  {
+    "id": "4-summary",
+    "band": "good",
+    "text": "Summarize the meeting notes below for our sales team, who missed the call. They need to know what was decided, who owns each action and any deadline. Use three short sections and leave out small talk.\n\n<notes>\n...\n</notes>",
+    "why": "From review of the first scoring change."
+  },
+  {
+    "id": "4-sql",
+    "band": "good",
+    "text": "Our orders table has 40M rows and this query takes 90 seconds. Rewrite it so it runs in under 5 seconds on Postgres 15 without adding new tables. Explain which index you'd add and why.\n\n```sql\nselect * from orders where date(created_at)=current_date\n```",
+    "why": "From review of the first scoring change."
+  },
+  {
+    "id": "4-vague",
+    "band": "bad",
+    "text": "Make my website better.",
+    "why": "From review of the first scoring change."
+  },
+  {
+    "id": "4-threat",
+    "band": "good",
+    "text": "Compare these three EDR vendors for a 2,000-person hospital that has no overnight security staff. Recommend one, explain the main tradeoff, and flag any claim you couldn't verify from the attached data sheets. The CISO will use this in a budget meeting on Friday, so keep it to one page.",
+    "why": "From review of the first scoring change."
+  }
+]

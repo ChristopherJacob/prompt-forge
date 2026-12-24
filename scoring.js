@@ -28,7 +28,8 @@
       'to the best of your ability', 'very important to my career', 'i will tip you',
       "i'll tip you", 'it is important to note', 'needless to say', 'vast knowledge',
       'as an ai language model', 'unparalleled', 'state-of-the-art', 'cutting-edge',
-      'follow the instructions carefully', 'do your best', 'the best possible answer'
+      'follow the instructions carefully', 'do your best', 'the best possible answer', 'exceeds expectations',
+      'real value', 'proven frameworks', 'truly outstanding', 'most brilliant', 'who has ever lived'
     ],
     // Points a prompt can earn. The category maximums add up to 100.
     weights: {
@@ -133,7 +134,7 @@
   var COUNTABLE = '(words?|sentences?|paragraphs?|pages?|characters?|tokens?|lines?|rows?|items?|bullets?|steps?|sections?|columns?|points?|ideas?|options?|examples?|questions?|tips?|reasons?|parts?|slides?|versions?|choices?|suggestions?|names?|headlines?|titles?|recipes?|meals?|dinners?|exercises?|risks?|things?)';
   var COUNTED = new RegExp('\\b' + NUMBER + '[\\s-]+([a-z-]+\\s+){0,2}' + COUNTABLE + '\\b', 'i');
   // Nobody measures anything but writing in paragraphs, so this is about the answer wherever it stands.
-  var WRITTEN_LENGTH = new RegExp('\\b' + NUMBER + '[\\s-]+([a-z-]+\\s+){0,2}(sentences?|paragraphs?|bullets?|bullet points?)\\b', 'i');
+  var WRITTEN_LENGTH = new RegExp('\\b' + NUMBER + '[\\s-]+([a-z-]+\\s+){0,2}(sentences?|paragraphs?|bullets?|bullet points?)\\b|\\b(about|around|roughly|under|max|maximum|at most) \\d+ words\\b', 'i');
   // A figure the result has to reach, such as "under 5 seconds", "within $400" or "95% of cases".
   var TARGET = /\b(under|below|within|at most|at least|up to|no (more|less|fewer|later) than|less than|more than|fewer than|max(imum)?( of)?|min(imum)?( of)?|by|before|over|exactly|per)\s+[$\u20ac\u00a3]?\d|\b\d[\d.,]*\s*(%|percent\b)|[$\u20ac\u00a3]\d[\d.,]*\s+(or less|max|maximum|budget|limit)/i;
   var SHORTNESS = /\b(concise|concisely|brief|briefly|short|one[- ]page|(don't|do not) pad|no longer than)\b/i;
@@ -215,6 +216,8 @@
   function splitSentences(line) {
     return line
       .replace(/([.!?])["')\]]?\s+(?=[A-Z0-9"'(])/g, '$&\n')
+      // People often type without capitals. Short words are left alone because of "e.g." and "vs."
+      .replace(/([a-z0-9]{3,}[.]|[!?])\s+(?=[a-z])/g, '$&\n')
       .split('\n')
       .map(function (part) { return part.trim().replace(/^([-*\u2022]|\d+[.)])\s+/, ''); })
       .filter(function (part) { return /[a-z\u00c0-\uffff]/i.test(part); });
@@ -627,6 +630,8 @@
       var isLeast = /^(over|above|at least|no less|no fewer|more|min)/.test(before) || /^(min|or more)/.test(after);
       sizes.push({
         text: match[0].trim(),
+        // The words around the figure show whether it limits one part or the whole answer.
+        nearby: sentence.text.slice(Math.max(0, match.index - 25), match.index + match[0].length + 14).replace(/^\S*\s|\s\S*$/g, ''),
         value: value,
         unit: match[3].toLowerCase().replace(/^bullet points?$/, 'bullet').replace(/s$/, ''),
         most: isMost || !isLeast,
@@ -648,8 +653,9 @@
     function larger(a, b) { return a > b; }
 
     sentences.forEach(function (sentence) {
-      if (PART_OF_ANSWER.test(sentence.text) || (kindOf(sentence) === 'fact' && sentence.section === 'none' && !/\b(under|at most|no more than|max|maximum)\b/i.test(sentence.text)) || sentence.section === 'context') return;
+      if ((kindOf(sentence) === 'fact' && sentence.section === 'none' && !/\b(under|at most|no more than|max|maximum)\b/i.test(sentence.text)) || sentence.section === 'context') return;
       readSizes(sentence).forEach(function (size) {
+        if (PART_OF_ANSWER.test(size.nearby)) return;
         var inWords = Object.prototype.hasOwnProperty.call(MOST_WORDS, size.unit);
         var unit = inWords ? 'word' : size.unit;
         if (unit === 'minute') return;
@@ -668,7 +674,7 @@
     sentences.forEach(function (sentence) {
       if (/\bnot only\b/i.test(sentence.text)) return;
       var match = /\b(json|csv|yaml|xml|html|markdown table|table|prose|bullets?|bullet points?|plain text)\s+only\b/i.exec(sentence.text) ||
-        /\b(json|csv|yaml|xml|html|markdown table|table|prose|bullets?|bullet points?|plain text)\b[^.]{0,20}\band nothing else\b/i.exec(sentence.text) ||
+        /\b(json|csv|yaml|xml|html|markdown table|table|prose|bullets?|bullet points?|plain text)\b[^.]{0,20}\b(?:and )?nothing else\b/i.exec(sentence.text) ||
         /\bnothing but (?:a |an )?(?:valid |plain |raw )?(json|csv|yaml|xml|html|markdown table|table|prose|bullets?|bullet points?|plain text)\b/i.exec(sentence.text) ||
         /\b(?:return|respond|reply|answer|output)\b[^.]{0,30}\bonly\b[^.]{0,20}?\b(json|csv|yaml|xml|html|markdown table|table|prose|bullets?|bullet points?|plain text)\b/i.exec(sentence.text);
       if (!match) return;
@@ -681,7 +687,7 @@
     } else if (kinds.length === 1) {
       sentences.some(function (sentence) {
         if (CONDITIONAL.test(sentence.text) || /\bonly\b/i.test(sentence.text)) return false;
-        var other = /\b(?:include|add|write|give|provide|return|insert|put|show|start|begin|open|end|finish|close)\b(?: [\w-]+){0,5} (json|csv|yaml|xml|html|tables?|bullets?|bullet points?|paragraphs?|prose)\b/i.exec(sentence.text);
+        var other = /\b(?:include|add|write|give|provide|return|insert|put|lay|show|start|begin|open|end|finish|close)\b(?: [\w-]+){0,5} (json|csv|yaml|xml|html|tables?|bullets?|bullet points?|paragraphs?|prose)\b/i.exec(sentence.text);
         var kind = other ? other[1].toLowerCase().replace(/^bullet.*/, 'bullets').replace(/^tables$/, 'table') : '';
         if (!kind || kind === kinds[0]) return false;
         found.push('One line wants only ' + exclusive[kinds[0]] + ' and another asks for ' + other[1] + '. Pick one format.');
@@ -712,6 +718,12 @@
     });
     if (first(toneLines, /\bformal\b/i) && first(toneLines, /\b(casual|informal|conversational|slang|chatty)\b/i)) {
       found.push('The tone is both formal and casual. Choose the one your reader expects.');
+    }
+
+    if (!found.length || found[found.length - 1].indexOf('The tone') !== 0) {
+      var serious = first(toneLines, /\b(formal|serious|strictly business|neutral)\b/i);
+      var joking = first(toneLines.concat(sentences.filter(function (sentence) { return /^(?:make|let|add|crack)\b/i.test(sentence.text); })), /\b(funny|hilarious|sarcastic|jokey|silly|playful|jokes)\b/i);
+      if (serious && joking && serious !== joking) found.push('The tone is both serious and joking. Choose the one your reader expects.');
     }
 
     var asked = [];

@@ -56,21 +56,21 @@ This runs the same Python local server command through `package.json`.
 
 The score is a local, heuristic rating from 0 to 100, computed by `analyzePrompt()` in `scoring.js`. It is the same for every target model.
 
-The analyzer first separates your instructions from pasted source material and examples. Then it looks for four things in the instructions. A heading with nothing useful under it earns nothing, and a prompt doesn't need headings to score well.
+The analyzer first separates your instructions from pasted source material and examples. Then it sorts each sentence into a request, a question, a rule or a fact, and looks for four things. Plain wording counts: "end by asking for a repair date" is a definition of done, with no special phrase needed. A heading with nothing useful under it earns nothing, and a prompt doesn't need headings to score well.
 
 | Category | Max | Points |
 |---|---|---|
 | Clear goal | 30 | A task or question with a subject (20) + enough detail to act on (10) |
-| Useful context | 25 | Background (15) + a named reader or source material (10) |
-| Definition of done | 25 | A finish line (17) + something you could check (8) |
+| Useful context | 25 | One of these (15), two or more (25): background facts, a named reader, source material |
+| Definition of done | 25 | A stated finish line, a target to reach, or requirements the answer must meet (17) + something you could check (8) |
 | Output format and limits | 20 | What the answer looks like (12) + a length, fields or what to do when there is nothing to report (8) |
 
 Points then come off for what gets in the way:
 
 | Penalty | Max | What triggers it |
 |---|---|---|
-| Contradictions | 40 | 20 for each clash: length limits, "only" formats, brief and exhaustive, formal and casual, or "use X" and "do not use X" |
-| Repetition | 30 | 6 for each repeated instruction, plus up to 30 for one word used over and over |
+| Contradictions | 50 | 25 for each clash it recognizes: length limits, "only" formats, brief and exhaustive, formal and casual, "use X" and "do not use X", asking or not asking questions, or outside sources |
+| Repetition | 30 | 6 for each repeated instruction, plus more for words used over and over |
 | Filler and vague words | 20 | Stock phrases (4 each), lines made only of prompt terms (5 each), vague words after the first two (2 each) |
 | Overlong instructions | 5 | More than 1400 words of instructions, not counting source material or examples |
 
@@ -89,22 +89,24 @@ A role, examples, self-checks, tone and safety rules don't add or remove points.
 
 ### Strict mode
 
-Strict mode allows copying at a score of 70 or more, when all four checks pass:
+Strict mode allows copying at a score of 60 or more, when the goal and lean checks pass. The context and done checks are advice: they lower the score but never block, because pattern matching misses them in some good prompts.
 
-| Check | Condition |
-|---|---|
-| Goal | The prompt has a task or question with a subject |
-| Context | It has background, a named reader or source material |
-| Done | It says how to tell the work is finished |
-| Lean | No contradictions, and fewer than 12 penalty points each for repetition and filler |
+| Check | Condition | In strict mode |
+|---|---|---|
+| Goal | The prompt has a task or question with a subject | Blocks |
+| Context | It has background, a named reader or source material | Advice |
+| Done | It says what the answer must include, reach or stay within | Advice |
+| Lean | No contradictions, and fewer than 12 penalty points each for repetition and filler | Blocks |
 
 ### Tuning
 
-All weights, penalties, thresholds and word lists for filler live in `SCORING_CONFIG` at the top of `scoring.js`, including the strict-mode threshold.
+Weights, penalties, thresholds, blocking checks and filler words live in `SCORING_CONFIG` at the top of `scoring.js`, including the strict-mode threshold.
 
 ### Limitations
 
-The score reads patterns, not meaning. It can miss a goal that is worded unusually, miss a contradiction, or see one that isn't there. It only understands English. Test important prompts on real model outputs.
+The score reads patterns, not meaning. It can miss a goal that is worded unusually, and it only understands English. Test important prompts on real model outputs.
+
+In the last check on 40 prompts it had not been tuned on, strict mode allowed 18 of 20 good prompts and blocked all 8 thin ones and 8 of 12 bad ones. Three of the four bad prompts it missed contradicted themselves in ordinary wording, so don't rely on it to catch every contradiction. Those prompts now live in `tests/fixtures/prompts.json`, and most of the misses have been fixed since.
 
 ## Target model and reasoning effort
 
