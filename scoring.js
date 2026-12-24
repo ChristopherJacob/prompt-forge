@@ -243,6 +243,12 @@
         addMaterial(line, section);
         return section;
       }
+      // "Input: ..." at the start of a line makes the whole line source material.
+      var source = /^\s*(?:[-*]\s+)?\**([a-z][a-z /-]{2,40}?)\**\s*:\**\s*(\S.*)$/i.exec(line);
+      if (source && sectionFor(source[1]) === 'material') {
+        addMaterial(source[2], 'material');
+        return section;
+      }
       splitSentences(line).forEach(function (sentence) {
         var label = /^\**([a-z][a-z /-]{2,40}?)\**\s*:\**\s*(.*)$/i.exec(sentence);
         var known = label ? sectionFor(label[1]) : null;
@@ -262,6 +268,7 @@
     function walk(body, startSection) {
       var lines = body.split('\n');
       var section = startSection;
+      var sectionHasText = false;
       var i = 0;
       while (i < lines.length) {
         var line = lines[i];
@@ -284,8 +291,9 @@
             // The builder's "triple-quoted context" style quotes the background, which is still prose.
             if (section === 'context' && fence[1][0] === '"') walk(fenced, section);
             else addMaterial(fenced, section);
-            // The fence was the material, so what follows it is a new part of the prompt.
-            if (section === 'material') section = null;
+            // A fence straight under "Source material" is all of it, so what follows is a new part.
+            if (section === 'material' && !sectionHasText) section = null;
+            sectionHasText = true;
             i = end + 1;
             continue;
           }
@@ -297,7 +305,8 @@
           var close = rest.toLowerCase().indexOf('</' + tag[1].toLowerCase() + '>');
           if (close >= 0) {
             var inner = rest.slice(0, close);
-            var named = section === 'examples' ? 'examples' : (sectionFor(tag[1]) || 'material');
+            // Tags inside source material or examples belong to it, whatever they are called.
+            var named = section === 'examples' || section === 'material' ? section : (sectionFor(tag[1]) || 'material');
             out.tags++;
             if (named === 'material' || named === 'examples') addMaterial(inner, named);
             else walk(inner, named);
@@ -311,14 +320,17 @@
         if (heading) {
           out.headings++;
           section = sectionFor(heading[1]);
+          sectionHasText = false;
         } else {
-          section = addText(line, section);
+          var next = addText(line, section);
+          sectionHasText = next === section && (sectionHasText || Boolean(line.trim()));
+          section = next;
         }
         i++;
       }
     }
 
-    walk(text.replace(/\r\n?/g, '\n'), null);
+    walk(text.replace(/\r\n?/g, '\n').replace(/[\u2018\u2019]/g, "'"), null);
     return out;
   }
 
@@ -608,7 +620,7 @@
     },
     {
       one: /\b(only|solely|just) (use |using |on |from )*(the|this|these|my) ([\w-]+ ){0,2}(article|text|document|notes|report|sources?|material|data|transcript)\b|\bno (outside|external|other) (knowledge|sources?|information|research)\b/i,
-      other: /\b(from|cite|add|find|use|include) ([\w-]+ ){0,3}(other|outside|external|additional) (sources?|studies|articles|research|websites|statistics)\b|\b(search|browse) the web\b/i,
+      other: /^(?:(?!\b(don't|do not|never|without|avoid|no|not)\b).)*\b(from|cite|add|find|use|include) ([\w-]+ ){0,3}(other|outside|external|additional) (sources?|studies|articles|research|websites|statistics)\b|^(?:(?!\b(don't|do not|never|without|avoid|no|not)\b).)*\b(search|browse) the web\b/i,
       fix: 'Decide whether outside sources are allowed.'
     }
   ];
