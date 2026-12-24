@@ -1,3 +1,5 @@
+<img src="assets/icon.svg" alt="Prompt Forge logo, a winking dog" width="96" height="96">
+
 # Prompt Forge
 
 Prompt Forge is a simple, elegant, local-first web app for building and scoring AI prompts. It helps you state the goal, the context and what "done" looks like, assembles a lean prompt, and rates the finished prompt from 1 to 100.
@@ -136,7 +138,7 @@ prompt-forge/
   models.js         Effort levels and advice for each target model
   manifest.json     PWA metadata
   sw.js             Offline cache service worker
-  assets/           App icons
+  assets/           Logo and app icons
   tests/            Unit tests (npm ci, then npm test)
   prompt-forge.zip  The runnable app, for direct download
 ```

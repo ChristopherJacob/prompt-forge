@@ -1,5 +1,5 @@
 // Run `npm run release` after bumping package.json version to keep this in sync.
-const CACHE_NAME = 'prompt-forge-v1.1.0';
+const CACHE_NAME = 'prompt-forge-v1.1.1';
 const ASSETS = [
   './',
   './index.html',
@@ -9,9 +9,13 @@ const ASSETS = [
   './builder.js',
   './app.js',
   './manifest.json',
+  './assets/icon.svg',
+  './assets/favicon.svg',
   './assets/favicon.png',
+  './assets/apple-touch-icon.png',
   './assets/icon-192.png',
-  './assets/icon-512.png'
+  './assets/icon-512.png',
+  './assets/icon-maskable-512.png'
 ];
 
 self.addEventListener('install', event => {
