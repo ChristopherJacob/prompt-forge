@@ -32,7 +32,7 @@ input: a output: b
 verify, cite sources, uncertain, edge cases, privacy. Instead of X do Y. Tone: formal casual schema.`;
 
 const penalty = (result, key) => (result.penalties.find(item => item.key === key) || { points: 0 }).points;
-const passes = result => result.score >= SCORING_CONFIG.copyGateThreshold && Object.values(result.gates).every(Boolean);
+const passes = result => result.copyReady;
 
 describe('analyzePrompt — the prompts keyword scoring got wrong', () => {
   test('a short, focused prompt scores high and passes the strict gate', () => {
